@@ -141,7 +141,7 @@ export default function AssistantSearch({ onNavigate }: { onNavigate?: () => voi
 }
 
 
-const PickList = ({ items, why, go }: { items: Item[]; why?: string[]; go: (h: string) => void }) => (
+export const PickList = ({ items, why, go }: { items: Item[]; why?: string[]; go: (h: string) => void }) => (
   <ul className="mt-3 space-y-2">
     {items.map((p, i) => (
       <li key={p.id}>

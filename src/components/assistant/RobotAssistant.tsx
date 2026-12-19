@@ -4,11 +4,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Slim } from '@/lib/types';
-import { EXAMPLES, answer, type Answer } from '@/lib/assistant';
-import { AnswerCard } from '@/components/AssistantSearch';
+import { EXAMPLES, answer, type Answer, type Item } from '@/lib/assistant';
+import { AnswerCard, PickList } from '@/components/AssistantSearch';
 import { VOICE_LANGS, stopSpeaking, useVoice } from '@/components/useVoice';
 
-type Msg = { id: number; role: 'user'; text: string } | { id: number; role: 'bot'; text?: string; ans?: Answer; q?: string };
+type Ai = { reply: string; picks: Item[] };
+type Msg = { id: number; role: 'user'; text: string } | { id: number; role: 'bot'; text?: string; ans?: Answer; q?: string; ai?: Ai };
 
 function Robot({ size = 56, talking = false }: { size?: number; talking?: boolean }) {
   const eyes = useRef<SVGGElement>(null);
@@ -76,6 +77,8 @@ export default function RobotAssistant() {
   const [thinking, setThinking] = useState(false);
   const [voiceLang, setVoiceLang] = useState('en-IN');
   const [catalog, setCatalog] = useState<Slim[] | null>(null);
+  const [aiReady, setAiReady] = useState(false); // server has a key
+  const [aiOn, setAiOn] = useState(true); // user toggle
   const loading = useRef(false);
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -89,22 +92,37 @@ export default function RobotAssistant() {
   }, [catalog]);
 
   useEffect(() => { const t = setTimeout(() => setTeaser(true), 4000); const h = setTimeout(() => setTeaser(false), 14000); return () => { clearTimeout(t); clearTimeout(h); }; }, []);
-  useEffect(() => { if (open) { loadCatalog(); setTimeout(() => input.current?.focus(), 80); } else stopSpeaking(); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect
+  useEffect(() => { if (open) { loadCatalog(); fetch('/api/assistant').then((r) => r.json()).then((d) => setAiReady(!!d?.enabled)).catch(() => setAiReady(false)); setTimeout(() => input.current?.focus(), 80); } else stopSpeaking(); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect
   useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' }); }, [msgs, thinking]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, []);
 
   const go = (href: string) => { stopSpeaking(); router.push(href); if (window.innerWidth < 768) setOpen(false); };
   const search = (t: string) => go(`/search?q=${encodeURIComponent(t)}`);
 
-  const send = async (raw: string) => {
+  const askAi = async (t: string): Promise<Ai | null> => {
+    try {
+      const r = await fetch('/api/assistant', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: t }) });
+      if (!r.ok) return null;
+      const d = await r.json();
+      return typeof d?.reply === 'string' ? { reply: d.reply, picks: Array.isArray(d.picks) ? d.picks : [] } : null;
+    } catch { return null; }
+  };
+
+  const send = async (raw: string, forceAi = false) => {
     const t = raw.trim().slice(0, 300);
     if (!t) return;
     setText('');
-    setMsgs((m) => [...m, { id: nextId++, role: 'user', text: t }]);
+    if (!forceAi) setMsgs((m) => [...m, { id: nextId++, role: 'user', text: t }]);
     setThinking(true);
     const list = await loadCatalog();
-    await new Promise((r) => setTimeout(r, 350)); // brief "typing" beat
     const ans = list.length ? answer(t, list) : null;
+    // Rules answer what they understand (fast, offline). The AI takes anything the rules cannot, or when asked explicitly.
+    const needsAi = forceAi || !ans || ans.kind === 'plain' || ans.kind === 'help';
+    if (aiReady && aiOn && needsAi) {
+      const ai = await askAi(t);
+      if (ai) { setThinking(false); setMsgs((m) => [...m, { id: nextId++, role: 'bot', ai, q: t }]); return; }
+    }
+    await new Promise((r) => setTimeout(r, 300)); // brief "typing" beat
     setThinking(false);
     if (!ans) setMsgs((m) => [...m, { id: nextId++, role: 'bot', text: "I couldn't load the catalog just now. Check your connection and try again." }]);
     else if (ans.kind === 'plain') setMsgs((m) => [...m, { id: nextId++, role: 'bot', text: `I didn't find a specific answer, so here is a normal store search for "${t}".`, q: t }]);
@@ -145,8 +163,11 @@ export default function RobotAssistant() {
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-black ring-1 ring-white/15"><Robot size={32} talking={talking} /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-bold leading-tight">boAt Bot</span>
-              <span className="flex items-center gap-1.5 text-[11px] text-white/60"><span className="h-1.5 w-1.5 rounded-full bg-[#2bd576]" />Online · works offline, no AI key</span>
+              <span className="flex items-center gap-1.5 text-[11px] text-white/60"><span className="h-1.5 w-1.5 rounded-full bg-[#2bd576]" />{aiReady && aiOn ? 'AI + offline rules' : 'Offline rules'}</span>
             </span>
+            {aiReady && (
+              <button type="button" role="switch" aria-checked={aiOn} aria-label="AI answers" onClick={() => setAiOn((v) => !v)} className={`rounded-full border px-2.5 py-1 text-[11px] font-bold ${aiOn ? 'border-brand bg-brand text-white' : 'border-white/20 text-white/60'}`}>AI {aiOn ? 'on' : 'off'}</button>
+            )}
             <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="rounded-full p-1.5 text-white/70 hover:bg-white/10 hover:text-white">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
             </button>
@@ -163,7 +184,18 @@ export default function RobotAssistant() {
                     <p className="rounded-2xl rounded-bl-sm bg-[#1a1a21] px-3.5 py-2 text-sm leading-snug text-white/90">{m.text}</p>
                   )}
                   {m.ans && <div className="rounded-2xl rounded-bl-sm bg-white p-3 text-ink"><AnswerCard ans={m.ans} q={m.q || ''} voiceLang={voiceLang} go={go} search={search} /></div>}
-                  {m.q && !m.ans && (
+                  {m.ai && (
+                    <div className="rounded-2xl rounded-bl-sm bg-white p-3 text-ink">
+                      <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">AI answer</span>
+                      <p className="mt-2 text-sm leading-relaxed">{m.ai.reply}</p>
+                      {m.ai.picks.length > 0 && <PickList items={m.ai.picks} go={go} />}
+                      <button type="button" onClick={() => search(m.q || '')} className="mt-3 block w-full rounded-lg border border-line px-3 py-2 text-center text-xs font-semibold hover:border-ink">Search the store for &ldquo;{m.q}&rdquo;</button>
+                    </div>
+                  )}
+                  {m.ans && aiReady && aiOn && m.q && (
+                    <button type="button" onClick={() => send(m.q!, true)} className="mt-1.5 text-[11px] font-semibold text-[#ff7a7a] underline">Ask AI about this</button>
+                  )}
+                  {m.q && !m.ans && !m.ai && (
                     <button type="button" onClick={() => search(m.q!)} className="mt-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-black">Search the store</button>
                   )}
                 </div>
@@ -206,7 +238,7 @@ export default function RobotAssistant() {
               </button>
             </div>
             <div className="mt-2 flex items-center justify-between text-[11px] text-white/45">
-              <span>Rule-based, offline. Delivery dates are sample data.</span>
+              <span>{aiReady && aiOn ? 'AI-assisted, rules as fallback.' : 'Rule-based, offline.'} Delivery dates are sample data.</span>
               {voice.supported && (
                 <select aria-label="Voice language" value={voiceLang} onChange={(e) => setVoiceLang(e.target.value)} className="rounded bg-[#14141a] px-1 py-0.5 text-white/70">
                   {VOICE_LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
