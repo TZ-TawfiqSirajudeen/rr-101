@@ -37,7 +37,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setLines(ls<CartLine[]>('boat_cart', [])); setIds(ls<string[]>('boat_wishlist', []));
     setProfile(ls<Profile>('boat_profile', {}));
-    hydrated.current = true;
+    Promise.resolve().then(() => { hydrated.current = true; });
   }, []);
   useEffect(() => { if (hydrated.current) lsSet('boat_cart', lines); }, [lines]);
   useEffect(() => { if (hydrated.current) lsSet('boat_wishlist', ids); }, [ids]);

@@ -39,7 +39,7 @@ export default function ProductCard({ p }: { p: Slim }) {
             )}
             {p.colors > 1 && <span className="ml-auto flex items-center gap-1 text-[11px] font-semibold text-muted"><span className="h-2.5 w-2.5 rounded-full bg-black" /><span className="h-2.5 w-2.5 rounded-full bg-brand" /><span className="h-2.5 w-2.5 rounded-full bg-navy" />+{p.colors - 1}</span>}
           </div>
-          <h3 className="line-clamp-2 min-h-[2.5rem] text-[13px] font-semibold leading-5 text-ink">{shortTitle(p.title)}</h3>
+          <h3 className="line-clamp-2 min-h-[2.5rem] text-[15px] font-bold leading-5 text-ink">{shortTitle(p.title)}</h3>
           <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="text-[15px] font-bold text-ink">{inr(p.price)}</span>
             {p.mrp > p.price && <span className="text-xs text-muted line-through">{inr(p.mrp)}</span>}

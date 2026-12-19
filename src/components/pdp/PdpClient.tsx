@@ -64,10 +64,10 @@ export default function PdpClient({ product, specs, description }: { product: Pr
     <>
       <div className="grid gap-6 md:grid-cols-2 md:gap-10">
         {/* gallery */}
-        <div className="md:flex md:flex-row-reverse md:gap-3">
-          <div className="relative flex-1 overflow-hidden rounded-[10px] bg-gray-50">
+        <div className="min-w-0 md:flex md:flex-row-reverse md:items-start md:gap-3">
+          <div className="relative aspect-square min-w-0 flex-1 overflow-hidden rounded-[10px] bg-gray-50">
             {off > 0 && <span className="absolute left-3 top-3 z-10 rounded bg-brand px-2 py-1 text-xs font-bold text-white">{off}% off</span>}
-            {main && <img src={img(main, 900)} alt={p.title} className="aspect-square w-full object-contain" />}
+            {main && <img src={img(main, 900)} alt={p.title} className="h-full w-full object-contain" />}
           </div>
           <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto md:mt-0 md:w-20 md:flex-col md:overflow-y-auto md:overflow-x-hidden md:max-h-[560px]">
             {images.map((src, i) => (

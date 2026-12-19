@@ -14,7 +14,7 @@ const LIFESTYLE: [string, string, string][] = [
 export default function Home() {
   const all = allSlim().filter(p => p.image && p.available);
   const byDisc = [...all].sort((a, b) => b.discount - a.discount);
-  const exclusive = byDisc.slice(0, 12);
+  const exclusive = byDisc.filter(p => p.price >= 500 && !/cover|silicone|cable|skin/i.test(p.title)).slice(0, 12);
   const topDeals = byDisc.filter(p => p.price >= 500).slice(0, 12);
   const hot = [...all].sort((a, b) => b.rating * Math.log(b.reviews + 2) - a.rating * Math.log(a.reviews + 2)).slice(0, 12);
   const best = all.filter(p => p.category === 'true-wireless-earbuds').sort((a, b) => b.reviews - a.reviews).slice(0, 12);

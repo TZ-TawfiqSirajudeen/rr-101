@@ -43,21 +43,21 @@ export default function Header() {
   const greet = user ? `Hi ${user.name?.split(' ')[0] || 'boAthead'}!` : 'Hi boAthead!';
 
   return (
-    <header className="sticky top-0 z-40 bg-black text-white">
-      <div className="bg-brand text-center text-[11px] font-semibold md:text-xs">
-        <Link href="/search?q=prepaid" className="block px-3 py-1.5 transition-opacity">{MSGS[msg]}</Link>
+    <header className="sticky top-0 z-40 bg-black text-white md:bg-white md:text-black md:shadow-[0_1px_0_#e5e7eb]">
+      <div className="h-[38px] bg-[#eff4f7] text-center text-[11px] font-normal text-ink md:text-xs">
+        <Link href="/search?q=prepaid" className="flex h-full items-center justify-center truncate px-3 transition-opacity">{MSGS[msg]}</Link>
       </div>
-      <div className="container-boat flex h-14 items-center gap-3 md:h-16 md:gap-6">
+      <div className="mx-auto flex h-[57px] max-w-[1440px] items-center gap-3 px-4 md:h-[83px] md:gap-6 md:px-10">
         <button type="button" aria-label="Menu" className="md:hidden" onClick={() => setMobile(true)}><Icon d="M3 6h18M3 12h18M3 18h18" /></button>
-        <Link href="/" className="text-lg font-extrabold tracking-tight md:text-2xl" onClick={closeAll}>boAt <span className="font-semibold">Lifestyle</span></Link>
+        <Link href="/" aria-label="boAt Lifestyle" className="text-[26px] font-semibold leading-none tracking-tight md:text-[37px]" onClick={closeAll}>bo<span className="text-brand">A</span>t</Link>
 
-        <nav className="relative hidden items-center gap-6 text-sm font-semibold md:flex" onMouseLeave={() => setMenu(null)}>
+        <nav className="relative hidden items-center gap-6 whitespace-nowrap text-base font-normal md:flex" onMouseLeave={() => setMenu(null)}>
           <div onMouseEnter={() => setMenu('cat')}>
-            <button type="button" className="py-5 hover:text-brand" onClick={() => setMenu(menu === 'cat' ? null : 'cat')}>Categories <span className="text-[10px]">&#9662;</span></button>
+            <button type="button" className="inline-flex items-center gap-1 py-5 hover:text-brand" onClick={() => setMenu(menu === 'cat' ? null : 'cat')}>Categories <span className="text-[10px]">&#9662;</span></button>
             {menu === 'cat' && (
-              <div className="absolute left-0 top-full w-[560px] rounded-b-[10px] border border-white/10 bg-black p-5 shadow-xl">
+              <div className="absolute left-0 top-full w-[560px] rounded-b-[10px] border border-black/10 bg-white p-5 shadow-xl">
                 <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-                  {CATS.map(([h, l]) => <Link key={h} href={`/collections/${h}`} onClick={closeAll} className="text-sm font-medium text-white/85 hover:text-brand">{l}</Link>)}
+                  {CATS.map(([h, l]) => <Link key={h} href={`/collections/${h}`} onClick={closeAll} className="text-sm font-medium text-black/80 hover:text-brand">{l}</Link>)}
                 </div>
                 <Link href="/search?q=" onClick={closeAll} className="mt-4 inline-block text-sm font-bold text-brand">View All</Link>
               </div>
@@ -67,24 +67,24 @@ export default function Header() {
           <Link href="/search?q=corporate" className="hover:text-brand">Corporate Orders</Link>
           <Link href="/search?q=gift" className="hover:text-brand">Gifting Store</Link>
           <div onMouseEnter={() => setMenu('more')}>
-            <button type="button" className="py-5 hover:text-brand" onClick={() => setMenu(menu === 'more' ? null : 'more')}>More <span className="text-[10px]">&#9662;</span></button>
+            <button type="button" className="inline-flex items-center gap-1 py-5 hover:text-brand" onClick={() => setMenu(menu === 'more' ? null : 'more')}>More <span className="text-[10px]">&#9662;</span></button>
             {menu === 'more' && (
-              <div className="absolute right-0 top-full w-56 rounded-b-[10px] border border-white/10 bg-black py-2 shadow-xl">
-                {MORE.map(([l, h]) => <Link key={l} href={h} onClick={closeAll} className="block px-4 py-2 text-sm text-white/85 hover:text-brand">{l}</Link>)}
+              <div className="absolute right-0 top-full w-56 rounded-b-[10px] border border-black/10 bg-white py-2 shadow-xl">
+                {MORE.map(([l, h]) => <Link key={l} href={h} onClick={closeAll} className="block px-4 py-2 text-sm text-black/80 hover:text-brand">{l}</Link>)}
               </div>
             )}
           </div>
         </nav>
 
         <div className="ml-auto flex items-center gap-3 md:gap-5">
-          <button type="button" aria-label="Search" onClick={() => setSearch(true)} className="hover:text-brand"><Icon d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3" /></button>
+          <button type="button" aria-label="Search" onClick={() => setSearch(true)} className="flex items-center gap-2 hover:text-brand md:h-[41px] md:w-[312px] md:rounded-full md:bg-[#f4f5f7] md:px-3 md:text-left md:text-base md:text-[#4e5358]"><Icon d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3" /><span className="hidden md:inline">Search...</span></button>
           <Link href="/wishlist" aria-label="Wishlist" className="relative hidden hover:text-brand sm:block">
             <Icon d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12c-2.5 4.5-9.5 9-9.5 9z" />
             {wl.count > 0 && <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold">{wl.count}</span>}
           </Link>
-          <Link href={user ? '/account' : '/login'} className="flex items-center gap-1.5 text-sm font-semibold hover:text-brand">
+          <Link href={user ? '/account' : '/login'} className="flex items-center gap-1.5 whitespace-nowrap text-sm font-medium hover:text-brand">
             <Icon d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />
-            <span className="hidden lg:inline">{user ? greet : <>Hi boAthead! <span className="text-white/70">Login</span></>}</span>
+            <span className="hidden lg:inline">{user ? greet : <>Hi boAthead! <span className="text-white/70 md:text-black/60">Login</span></>}</span>
           </Link>
           <button type="button" aria-label="Cart" onClick={cart.openDrawer} className="relative hover:text-brand">
             <Icon d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" />
