@@ -31,12 +31,12 @@ export default function ProductCard({ p, list = false }: { p: Slim; list?: boole
   const href = `/products/${p.handle}`;
   const off = Math.round(p.discount);
   return (
-    <div className={`group relative flex h-full flex-col overflow-hidden rounded-lg border border-[#e8eaed] bg-white transition-shadow hover:shadow-[0_4px_14px_rgba(0,0,0,0.10)] ${list ? 'md:flex-row md:gap-x-4 md:p-1.5' : ''}`}>
+    <div className={`group relative flex h-full flex-col overflow-hidden rounded-lg border border-[#e8eaed] bg-white transition-shadow duration-200 hover:shadow-[0_4px_14px_rgba(0,0,0,0.10)] ${list ? 'md:flex-row md:gap-x-4 md:p-1.5' : ''}`}>
       {/* image + yellow feature strip */}
       <Link href={href} aria-label={shortTitle(p.title)} className={`relative block shrink-0 overflow-hidden bg-[#f4f4f4] ${list ? 'md:w-[160px] md:self-start md:rounded-md' : ''}`}>
         <div className="relative aspect-square">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={img(p.image, 400)} alt={shortTitle(p.title)} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+          <img src={img(p.image, 400)} alt={shortTitle(p.title)} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
           {!p.available && <span className="absolute left-2 top-2 rounded bg-white px-2 py-0.5 text-[10px] font-bold text-muted">Sold out</span>}
         </div>
         {chip && <span className={`block bg-[#fcc50b] px-1 py-1 text-center text-[11px] font-semibold leading-4 text-black ${list ? 'md:text-xs' : ''}`}>{chip}</span>}
@@ -55,10 +55,10 @@ export default function ProductCard({ p, list = false }: { p: Slim; list?: boole
           {p.colors > 1 && <span className="ml-auto flex items-center text-[11px] font-semibold text-muted"><span className="h-4 w-4 rounded-full bg-black ring-2 ring-white" /><span className="-ml-1.5 h-4 w-4 rounded-full bg-brand ring-2 ring-white" />+{p.colors - 1}</span>}
         </div>
         {feats.length > 0 && <div className={`hidden flex-wrap gap-1.5 ${list ? 'md:flex' : ''}`}>{feats.slice(0, 2).map(f => <span key={f} className="rounded border border-[#e3e6e9] px-2 py-0.5 text-[11px] text-[#868c91]">{f}</span>)}</div>}
-      <Link href={href} className={`mt-1 block rounded-md py-2 text-center text-[15px] font-medium ${list ? '' : ''} ${p.available ? 'bg-[#1a2024] text-white' : 'bg-[#d5d9dc] text-[#5b656b]'}`}>{p.available ? 'View Product' : 'Sold Out'}</Link>
+      <Link href={href} className={`mt-1 block rounded-md py-2 text-center text-[15px] font-medium transition-[background-color,transform] duration-200 active:scale-[.98] motion-reduce:transition-none ${p.available ? 'bg-[#1a2024] text-white hover:bg-black' : 'bg-[#d5d9dc] text-[#5b656b]'}`}>{p.available ? 'View Product' : 'Sold Out'}</Link>
       </div>
-      <button type="button" aria-label={on ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={on} onClick={() => wl.toggle(p.id)} className={`absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow ${list ? 'md:left-[124px] md:right-auto md:top-2.5 md:h-7 md:w-7' : ''}`}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill={on ? '#db1313' : 'none'} stroke={on ? '#db1313' : '#1a2024'} strokeWidth="2"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12c-2.5 4.5-9.5 9-9.5 9z" /></svg>
+      <button type="button" aria-label={on ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={on} onClick={() => wl.toggle(p.id)} className={`absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow transition-transform duration-150 hover:scale-110 active:scale-90 motion-reduce:transition-none ${list ? 'md:left-[124px] md:right-auto md:top-2.5 md:h-7 md:w-7' : ''}`}>
+        <svg key={on ? 'on' : 'off'} className={on ? 'bo-pop' : ''} width="16" height="16" viewBox="0 0 24 24" fill={on ? '#db1313' : 'none'} stroke={on ? '#db1313' : '#1a2024'} strokeWidth="2"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12c-2.5 4.5-9.5 9-9.5 9z" /></svg>
       </button>
     </div>
   );

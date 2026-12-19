@@ -17,8 +17,8 @@ export default function CartDrawer() {
   const left = Math.max(0, FREE_SHIP - subtotal);
   return (
     <div className={`fixed inset-0 z-[100] ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open}>
-      <div className={`absolute inset-0 bg-black/50 transition-opacity ${open ? 'opacity-100' : 'opacity-0'}`} onClick={closeDrawer} />
-      <aside role="dialog" aria-label="Your Cart" className={`absolute right-0 top-0 h-full w-full max-w-[420px] bg-white flex flex-col transition-transform duration-300 ${open ? 'translate-x-0' : 'translate-x-full'}`}>
+      <div className={`absolute inset-0 bg-black/50 transition-opacity duration-[600ms] ease-in-out motion-reduce:transition-none ${open ? 'opacity-100' : 'opacity-0'}`} onClick={closeDrawer} />
+      <aside role="dialog" aria-label="Your Cart" className={`absolute right-0 top-0 h-full w-full max-w-[420px] bg-white flex flex-col transition-[transform,visibility] duration-[600ms] ease-[cubic-bezier(.75,0,.175,1)] will-change-transform motion-reduce:transition-none ${open ? 'visible translate-x-0' : 'invisible translate-x-full'}`}>
         <div className="flex items-center justify-between px-4 py-4 border-b border-line">
           <h2 className="text-lg font-semibold">Shopping Cart <span className="text-sm font-normal text-muted">({lines.reduce((n, l) => n + l.qty, 0)})</span></h2>
           <button aria-label="Close cart" className="text-2xl leading-none px-2" onClick={closeDrawer}>&times;</button>

@@ -17,3 +17,7 @@ grant usage on schema public to authenticated;
 grant select, insert, update, delete on public.profiles, public.wishlist, public.cart_items, public.orders to authenticated;
 revoke all on public.profiles, public.wishlist, public.cart_items, public.orders from anon;
 revoke truncate, references, trigger on public.profiles, public.wishlist, public.cart_items, public.orders from authenticated;
+
+-- Hardening (optional, idempotent): the trigger function is SECURITY DEFINER; nobody should be able to EXECUTE it directly.
+-- (It returns `trigger`, so PostgREST cannot call it as an RPC anyway; this is defence in depth.) The trigger itself still fires.
+revoke execute on function public.handle_new_user() from public, anon, authenticated;

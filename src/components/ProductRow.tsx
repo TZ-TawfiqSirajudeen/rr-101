@@ -10,7 +10,7 @@ export default function ProductRow({ title, items, href, tabs }: { title: string
   const ref = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState(0);
   const shown = tabs && tabs[tab] ? tabs[tab].items : items;
-  const scroll = (d: number) => ref.current?.scrollBy({ left: d * (ref.current.clientWidth * 0.8), behavior: 'smooth' });
+  const scroll = (d: number) => ref.current?.scrollBy({ left: d * (ref.current.clientWidth * 0.8), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   const w = title.split(' ');
   const last = w.pop();
   return (
@@ -27,12 +27,12 @@ export default function ProductRow({ title, items, href, tabs }: { title: string
       {tabs && (
         <div className="no-scrollbar mb-4 flex gap-2 overflow-x-auto">
           {tabs.map((t, i) => (
-            <button key={t.label} type="button" onClick={() => setTab(i)} className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] ${i === tab ? 'bg-[#eef1f5] font-bold text-ink' : 'font-medium text-ink/60'}`}>{t.label}</button>
+            <button key={t.label} type="button" onClick={() => setTab(i)} className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] transition-colors duration-200 ${i === tab ? 'bg-[#eef1f5] font-bold text-ink' : 'font-medium text-ink/60'}`}>{t.label}</button>
           ))}
         </div>
       )}
       <div className="relative">
-        <button type="button" aria-label="Previous" onClick={() => scroll(-1)} className="absolute -left-5 top-1/3 z-10 hidden h-10 w-10 items-center justify-center rounded-full bg-white text-xl shadow-md md:group-hover/row:flex">&#8249;</button>
+        <button type="button" aria-label="Previous" onClick={() => scroll(-1)} className="absolute -left-5 top-[47%] z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#1a2024] text-xl text-white transition-colors duration-150 ease-in-out hover:bg-black md:flex">&#8249;</button>
         <div ref={ref} className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-[10px] overflow-x-auto px-4 pb-2 md:mx-0 md:scroll-px-0 md:gap-3 md:px-0">
           {shown.map(p => (
             <div key={p.id} className="w-[calc((100%-20px)/3-8px)] min-w-[118px] shrink-0 snap-start md:w-[calc((100%-60px)/6)]">
@@ -40,7 +40,7 @@ export default function ProductRow({ title, items, href, tabs }: { title: string
             </div>
           ))}
         </div>
-        <button type="button" aria-label="Next" onClick={() => scroll(1)} className="absolute -right-5 top-1/3 z-10 hidden h-10 w-10 items-center justify-center rounded-full bg-white text-xl shadow-md md:group-hover/row:flex">&#8250;</button>
+        <button type="button" aria-label="Next" onClick={() => scroll(1)} className="absolute -right-5 top-[47%] z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#1a2024] text-xl text-white transition-colors duration-150 ease-in-out hover:bg-black md:flex">&#8250;</button>
       </div>
     </section>
   );

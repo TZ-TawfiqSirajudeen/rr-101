@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import AssistantSearch from '@/components/AssistantSearch';
+import SearchPlaceholder from '@/components/motion/SearchPlaceholder';
 import { useAuth, useCart, useWishlist } from '@/components/Providers';
 
 import { MEGA, MORE, CHIPS, megaHref, megaImg } from '@/components/header/data';
@@ -20,8 +21,6 @@ export default function Header() {
   const [search, setSearch] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [mobCat, setMobCat] = useState(true);
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => { const f = () => setScrolled(window.scrollY > 40); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
 
   useEffect(() => { const t = setInterval(() => setMsg(m => (m + 1) % MSGS.length), 4000); return () => clearInterval(t); }, []);
   useEffect(() => {
@@ -34,9 +33,9 @@ export default function Header() {
   const greet = user ? `Hi ${user.name?.split(' ')[0] || 'boAthead'}!` : 'Hi boAthead!';
 
   return (
-    <header style={{ ['--hh' as string]: scrolled ? '80px' : '83px' }} className="sticky top-0 z-40 bg-black text-white md:bg-white md:text-black md:shadow-[0_1px_0_#e5e7eb]">
+    <header style={{ ['--hh' as string]: '83px' }} className="sticky top-0 z-40 bg-black text-white md:bg-white md:text-black md:shadow-[0_1px_0_#e5e7eb]">
       <div className="h-[38px] bg-[#eff4f7] text-center text-[11px] font-normal text-ink md:text-xs">
-        <Link href="/search?q=prepaid" className="flex h-full items-center justify-center truncate px-3 transition-opacity">{msg === 0 ? <span>Get additional 5% off on Prepaid Orders | Code: <b>XMAS26</b> | <u>Shop Now</u></span> : <span>Get Extra 5% Off On Prepaid Orders | Code: <b>BOATHEAD</b> | <u>Shop Now!</u></span>}</Link>
+        <Link href="/search?q=prepaid" className="flex h-full items-center justify-center truncate px-3">{msg === 0 ? <span key="a" className="bo-fade-in">Get additional 5% off on Prepaid Orders | Code: <b>XMAS26</b> | <u>Shop Now</u></span> : <span key="b" className="bo-fade-in">Get Extra 5% Off On Prepaid Orders | Code: <b>BOATHEAD</b> | <u>Shop Now!</u></span>}</Link>
       </div>
       <div className="mx-auto flex h-[57px] max-w-[1440px] items-center gap-3 px-4 md:h-[var(--hh)] md:gap-6 md:px-10">
         <button type="button" aria-label="Menu" className="md:hidden" onClick={() => setMobile(v => !v)}><Icon d={mobile ? "M5 5l14 14M19 5L5 19" : "M3 6h18M3 12h18M3 18h18"} /></button>
@@ -46,7 +45,7 @@ export default function Header() {
           <div onMouseEnter={() => setMenu('cat')}>
             <button type="button" className="inline-flex items-center gap-1 py-5 hover:font-bold" onClick={() => setMenu(menu === 'cat' ? null : 'cat')}>Categories <span className="text-[10px]">&#9662;</span></button>
             {menu === 'cat' && (
-              <div className="fixed left-[3vw] right-[3vw] top-[121px] flex flex-wrap bg-white px-5 py-5 shadow-[0_8px_16px_rgba(0,0,0,0.12)]">
+              <div className="bo-fade-in fixed left-[3vw] right-[3vw] top-[121px] flex flex-wrap bg-white px-5 py-5 shadow-[0_8px_16px_rgba(0,0,0,0.12)]">
                 {MEGA.map(([l, h, im]) => (
                   <Link key={l} href={megaHref(l, h)} onClick={closeAll} className="flex min-h-16 w-[18vw] items-center gap-2 text-xs font-medium tracking-[-0.48px] text-ink hover:font-bold">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -63,7 +62,7 @@ export default function Header() {
           <div onMouseEnter={() => setMenu('more')}>
             <button type="button" className="inline-flex items-center gap-1 py-5 hover:text-brand" onClick={() => setMenu(menu === 'more' ? null : 'more')}>More <span className="text-[10px]">&#9662;</span></button>
             {menu === 'more' && (
-              <div className="absolute left-1/2 top-full w-56 -translate-x-1/2 bg-white py-2 shadow-[0_8px_16px_rgba(0,0,0,0.12)]">
+              <div className="bo-fade-in absolute left-1/2 top-full w-56 -translate-x-1/2 bg-white py-2 shadow-[0_8px_16px_rgba(0,0,0,0.12)]">
                 {MORE.map(([l, h]) => <Link key={l} href={h} onClick={closeAll} className="block px-4 py-2 text-sm font-medium text-ink hover:font-bold">{l}</Link>)}
               </div>
             )}
@@ -71,7 +70,7 @@ export default function Header() {
         </nav>
 
         <div className="ml-auto flex items-center gap-3 md:gap-5">
-          <button type="button" aria-label="Search" onClick={() => setSearch(true)} className="flex items-center gap-2 hover:text-brand md:h-[41px] md:w-[312px] md:rounded-full md:bg-[#f4f5f7] md:px-3 md:text-left md:text-base md:text-[#4e5358]"><Icon d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3" /><span className="hidden md:inline">Search...</span></button>
+          <button type="button" aria-label="Search" onClick={() => setSearch(true)} className="flex items-center gap-2 hover:text-brand md:h-[41px] md:w-[312px] md:rounded-full md:bg-[#f4f5f7] md:px-3 md:text-left md:text-[15px] md:text-[#4e5358]"><Icon d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3" /><SearchPlaceholder className="hidden min-w-0 flex-1 md:block" /></button>
           <Link href="/wishlist" aria-label="Wishlist" className="relative hidden hover:text-brand sm:block">
             <Icon d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12c-2.5 4.5-9.5 9-9.5 9z" />
             {wl.count > 0 && <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold">{wl.count}</span>}

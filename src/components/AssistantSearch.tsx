@@ -163,7 +163,7 @@ const PickList = ({ items, why, go }: { items: Item[]; why?: string[]; go: (h: s
   </ul>
 );
 
-function AnswerCard({ ans, q, voiceLang, go, search }: { ans: Answer; q: string; voiceLang: string; go: (h: string) => void; search: (t: string) => void }) {
+export function AnswerCard({ ans, q, voiceLang, go, search }: { ans: Answer; q: string; voiceLang: string; go: (h: string) => void; search: (t: string) => void }) {
   const speakBtn = (text: string) => (
     <button type="button" onClick={() => speak(text, voiceLang)} className="mt-1 text-xs font-semibold text-brand underline">Speak reply</button>
   );

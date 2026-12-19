@@ -13,3 +13,28 @@ body { font-family: var(--font-sans), Arial, sans-serif; }
 .container-boat { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+
+/* ---- motion (values measured from the real boat-lifestyle.com) ---- */
+/* search pill rotating placeholder: 3s tick, 300ms slide in, 300ms slide out at 2200ms */
+@keyframes bo-ph {
+  0% { transform: translate3d(0, 100%, 0); visibility: visible; }
+  10%, 73.3% { transform: translate3d(0, 0, 0); visibility: visible; }
+  83.3% { transform: translate3d(0, -100%, 0); visibility: visible; }
+  83.4%, 100% { transform: translate3d(0, -100%, 0); visibility: hidden; }
+}
+.bo-ph { animation: bo-ph 3s linear both; will-change: transform; }
+/* hero dot progress bar: scaleX 0 -> 1 over the 5s autoplay, ease-in-out */
+@keyframes bo-loading-bar { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+.bo-dot-fill { transform-origin: left; animation: bo-loading-bar 5s ease-in-out infinite; }
+.bo-dot-fill.is-paused { animation-play-state: paused; }
+/* mega menu / dropdown: opacity .25s ease-in-out */
+@keyframes bo-fade { from { opacity: 0; } to { opacity: 1; } }
+.bo-fade-in { animation: bo-fade .25s ease-in-out both; }
+/* wishlist heart tap */
+@keyframes bo-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.bo-pop { animation: bo-pop .35s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .bo-ph { animation: none; visibility: visible; transform: none; }
+  .bo-dot-fill { animation: none; transform: scaleX(1); }
+  .bo-fade-in, .bo-pop { animation: none; }
+}
