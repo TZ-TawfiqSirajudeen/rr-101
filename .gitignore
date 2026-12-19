@@ -46,3 +46,4 @@ yarn-error.log*
 next-env.d.ts
 npm.log
 scripts/products_p*.json
+start.log
