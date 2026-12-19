@@ -15,7 +15,7 @@ export default function Listing({ basePath, handle, sp, title }: { basePath: str
   const results = applyFilters(allSlim(), f);
   const total = results.length;
   const shown = results.slice(0, f.page * PAGE_SIZE);
-  const href = (over: Record<string, string | undefined>) => basePath + buildQuery(f, over);
+  const href = (over: Record<string, string | undefined>) => basePath + buildQuery(f, fixed ? { category: undefined, ...over } : over);
   const chips = activeChips(f, catLabel, fixed);
   const crumb = fixed ? pageLabel(handle) : f.q ? 'Search' : 'All Products';
   const heading = title ?? (fixed ? pageLabel(handle) : f.q ? `Search results for "${f.q}"` : 'All Products');
@@ -76,10 +76,10 @@ export default function Listing({ basePath, handle, sp, title }: { basePath: str
         </div>
       ) : (
         <>
-          <div className="mt-4 grid grid-cols-2 gap-2.5 md:gap-3.5 lg:grid-cols-4">{shown.map(p => <ProductCard key={p.id} p={p} />)}</div>
+          <div className="mt-4 grid grid-cols-2 gap-2.5 md:gap-3.5 lg:grid-cols-3 lg:gap-7">{shown.map(p => <ProductCard key={p.id} p={p} list />)}</div>
           {shown.length < total && (
             <div className="mt-8 text-center">
-              <Link href={basePath + buildQuery(f, { page: String(f.page + 1) })} scroll={false} className="inline-block rounded-lg bg-[#1a2024] px-10 py-3 text-sm font-semibold text-white">Load More</Link>
+              <Link href={href({ page: String(f.page + 1) })} scroll={false} className="inline-block rounded-lg bg-[#1a2024] px-10 py-3 text-sm font-semibold text-white">Load More</Link>
               <p className="mt-2 text-xs text-muted">Showing {shown.length} of {total}</p>
             </div>
           )}

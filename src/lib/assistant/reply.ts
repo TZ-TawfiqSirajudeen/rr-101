@@ -4,7 +4,7 @@ import type { Item, Result } from './recommend';
 // Tanglish and Hinglish wording is the most reliable; Manglish / Tenglish / Kanglish templates follow the same pattern
 // but SHOULD BE REVIEWED by a native speaker before a demo. Edit the strings below freely.
 
-export const inr = (n: number): string => `Rs.${Math.round(n).toLocaleString('en-IN')}`;
+export const inr = (n: number): string => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
 const budgetLabel = (b: Req['budget']) => (!b ? '' : Number.isFinite(b.max) ? inr(b.max) : `${inr(b.min)}+`);
 const join = (...xs: (string | false | null | undefined)[]) => xs.filter(Boolean).join(' ');

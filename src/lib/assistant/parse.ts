@@ -56,8 +56,17 @@ const clean = (w: string) => w.replace(EDGE, '');
 export function normalize(text: unknown): string {
   let t = String(text ?? '').normalize('NFC').toLowerCase().slice(0, 500);
   t = t.replace(/(\d)(?=[^\u0000-\u007f])/g, '$1 ').replace(/([^\u0000-\u007f])(?=\d)/g, '$1 ');
-  return t.split(/\s+/).filter(Boolean).map((w) => SCRIPT_MAP[clean(w)] ?? w).join(' ');
+  t = t.split(/\s+/).filter(Boolean).map((w) => SCRIPT_MAP[clean(w)] ?? w).join(' ');
+  for (const [re, to] of PHRASES) t = t.replace(re, to);
+  return t;
 }
+
+// Two-word product names written apart ("power bank", "smart watch") are joined so they match one group.
+const PHRASES: [RegExp, string][] = [
+  [/\bpower\s+banks?\b/g, 'powerbank'], [/\bsmart\s+watch(?:es)?\b/g, 'smartwatch'], [/\bneck\s+bands?\b/g, 'neckband'],
+  [/\bsound\s+bars?\b/g, 'soundbar'], [/\bear\s+buds\b/g, 'earbuds'], [/\bear\s+phones?\b/g, 'earphones'], [/\bhead\s+phones?\b/g, 'headphones'],
+  [/\bhome\s+theat(?:re|er)\b/g, 'soundbar'], [/\btrue\s+wireless\b/g, 'earbuds'], [/\bbluetooth\s+speakers?\b/g, 'speaker'],
+];
 
 export const tokenize = (s: string): string[] => s.split(/\s+/).map(clean).filter(Boolean);
 
@@ -83,6 +92,9 @@ const MIN_RE = new RegExp(`\\b(?:${[...MIN_WORDS, 'at least'].join('|')})\\b`);
 const RANGE_RE = /(\d[\d,]*(?:\.\d+)?)\s*(k)?(?![a-z])\s*(?:-|–|to|se)\s*(\d[\d,]*(?:\.\d+)?)\s*(k)?(?![a-z])/;
 const amount = (s: string, k?: string) => parseFloat(s.replace(/,/g, '')) * (k ? 1000 : 1);
 
+// Model numbers like "airdopes 141" or "rockerz 255" are not budgets.
+const MODEL_BEFORE = /(?:airdopes|rockerz|bassheads|nirvana|stone|wave|storm|lunar|xtend|ultima|enigma|flash|blaze|aavante|partypal|immortal|trebel|mercury|ace|crest|primia|vertex)\s*$/;
+
 export type Budget = { min: number; max: number; matched: string };
 export function parseBudget(norm: string): Budget | null {
   const r = norm.match(RANGE_RE);
@@ -98,6 +110,7 @@ export function parseBudget(norm: string): Budget | null {
       v *= MULT[suf];
       if (suf === 'k' && parseFloat(num) <= 8 && SCREEN_K.test(after)) continue; // "4k tv" is a resolution
     } else if (!cur && UNIT_AFTER.test(after)) continue; // "65w", "28l", "16gb" are specs, not money
+    if (!cur && !suf && MODEL_BEFORE.test(norm.slice(0, m.index))) continue; // "airdopes 141" is a model number
     // Tiny numbers are usually quantities ("2 shirts"), unless written as money ("5 rupees", "rs 50").
     const asMoney = !!cur || /^\s*(?:rupees?|rupay\w*|rupai|roopa\w*|rs\b|inr\b)/.test(after);
     if (v > 1e7 || v < (asMoney ? 1 : 100)) continue;

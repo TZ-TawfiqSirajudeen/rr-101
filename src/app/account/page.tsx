@@ -20,7 +20,7 @@ export default function AccountPage() {
 
   useEffect(() => { if (!loading && !user) router.replace('/login?next=/account'); }, [loading, user, router]);
   useEffect(() => { setName(profile.full_name || user?.name || ''); setPhone(profile.phone || ''); setAddr(profile.address || {}); }, [profile, user]);
-  useEffect(() => { try { setOrders(JSON.parse(localStorage.getItem('boat_orders') || '[]')); } catch { /* */ } }, [tab]);
+  useEffect(() => { try { setOrders((JSON.parse(localStorage.getItem('boat_orders') || '[]') as (Order & { uid?: string })[]).filter(o => !o.uid || o.uid === user?.id)); } catch { /* */ } }, [tab, user]);
 
   if (loading || !user) return <div className="container-boat py-16 text-center text-muted">Loading...</div>;
   const flash = (m: string) => { setSaved(m); setTimeout(() => setSaved(''), 2500); };

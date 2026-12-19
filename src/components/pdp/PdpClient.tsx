@@ -6,6 +6,12 @@ import { img } from '@/lib/format';
 const inr = (n: number) => '\u20b9' + Math.round(n).toLocaleString('en-IN');
 import type { Product } from '@/lib/types';
 
+const SAMPLE_REVIEWS = [
+  { name: 'Rohit S.', date: 'Nov 2026', stars: 5, title: 'Worth every rupee', text: 'Sound is punchy, battery easily lasts the week and the fit is comfortable. Delivery was quick.' },
+  { name: 'Ananya K.', date: 'Oct 2026', stars: 4, title: 'Great build for the price', text: 'Connects instantly and the mics are decent on calls. The case could be slightly smaller.' },
+  { name: 'Vignesh M.', date: 'Sep 2026', stars: 5, title: 'Bass lovers will enjoy this', text: 'Using it daily for gym and commute. Happy with the boAt Signature Sound and the fast charging.' },
+];
+
 const Star = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff" aria-hidden><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" /></svg>;
 
 function Accordion({ title, children, open = false }: { title: string; children: React.ReactNode; open?: boolean }) {
@@ -61,6 +67,21 @@ export default function PdpClient({ product, specs, description }: { product: Pr
     return w.map(x => Math.round((x / sum) * 100));
   }, [p.rating]);
 
+  const highlights = useMemo(() => {
+    const t = p.title; const out: [string, string][] = [];
+    const m = (re: RegExp) => t.match(re);
+    const pb = m(/(\d+)\s*(?:H|Hours?|Hrs?)\s*Playback/i); if (pb) out.push([`${pb[1]} Hours`, 'Playback']);
+    const anc = m(/(\d+)\s*dB\s*(?:Hybrid\s*)?ANC/i); if (anc) out.push([`${anc[1]}dB`, 'Active Noise Cancellation']);
+    const dr = m(/(\d+)\s*mm\s*Drivers?/i); if (dr) out.push([`${dr[1]}mm`, 'Dynamic Drivers']);
+    const w = m(/(\d+)\s*W\b/); if (w) out.push([`${w[1]}W`, 'Power Output']);
+    if (/ENx|mics?/i.test(t)) out.push(['ENx\u2122 Tech', 'Clear Voice Calling']);
+    if (/ASAP|fast charg/i.test(t)) out.push(['ASAP\u2122 Charge', 'Fast Charging']);
+    if (/IP\d{2}/i.test(t)) out.push([m(/IP\d{2}/i)![0].toUpperCase(), 'Water Resistance']);
+    if (/BEAST/i.test(t)) out.push(['BEAST\u2122 Mode', 'Low Latency Gaming']);
+    if (/Bluetooth|BT|TWS|Wireless/i.test(t)) out.push(['Bluetooth', 'Wireless Connectivity']);
+    out.push(['12+3 Months', 'Warranty']);
+    return out.slice(0, 4);
+  }, [p.title]);
   const short = p.title.split('|')[0].trim();
   const sub = p.title.includes('|') ? p.title.split('|').slice(1).join('|').trim() : '';
   const go = (d: number) => setImgIdx(i => (i + d + images.length) % images.length);
@@ -182,11 +203,26 @@ export default function PdpClient({ product, specs, description }: { product: Pr
         ))}
       </div>
 
+      {/* quick product highlights */}
+      {highlights.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-4 text-xl font-semibold">Quick Product Highlights</h2>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {highlights.map(([big, small]) => (
+              <div key={big + small} className="rounded-lg bg-[#f4f5f7] px-4 py-5 text-center">
+                <div className="text-lg font-semibold leading-tight">{big}</div>
+                <div className="mt-1 text-xs text-[#5b656b]">{small}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* info accordions */}
       <div className="mt-10 grid gap-x-10 md:grid-cols-2">
         <div>
           <Accordion title="Description" open><p className="whitespace-pre-line">{description}</p></Accordion>
-          <Accordion title="Specifications">
+          <Accordion title="Specifications" open>
             <table className="w-full text-sm"><tbody>{specs.map(([k, val]) => <tr key={k} className="border-b border-line last:border-0"><td className="w-2/5 py-2 font-semibold">{k}</td><td className="py-2 text-muted">{val}</td></tr>)}</tbody></table>
           </Accordion>
         </div>
@@ -199,6 +235,17 @@ export default function PdpClient({ product, specs, description }: { product: Pr
                   <div key={i} className="flex items-center gap-2 text-xs"><span className="w-12 whitespace-nowrap">{5 - i} star</span><div className="h-2 flex-1 overflow-hidden rounded bg-gray-200"><div className="h-full bg-[#0a8f3c]" style={{ width: pc + '%' }} /></div><span className="w-8 text-right text-muted">{pc}%</span></div>
                 ))}
               </div>
+            </div>
+            <div className="mt-6 space-y-5">
+              {SAMPLE_REVIEWS.map(r => (
+                <div key={r.name} className="border-t border-line pt-4">
+                  <div className="flex items-center gap-2 text-xs"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1a2024] font-semibold text-white">{r.name[0]}</span><b>{r.name}</b><span className="rounded bg-[#e3f4ec] px-1.5 py-0.5 text-[10px] font-semibold text-[#2e9e6a]">Verified Buyer</span><span className="ml-auto text-muted">{r.date}</span></div>
+                  <div className="mt-1.5 text-[#f5a623]" aria-label={`${r.stars} out of 5`}>{'\u2605'.repeat(r.stars)}<span className="text-[#d5d9dc]">{'\u2605'.repeat(5 - r.stars)}</span></div>
+                  <div className="mt-1 font-semibold">{r.title}</div>
+                  <p className="text-sm text-[#3a4349]">{r.text}</p>
+                </div>
+              ))}
+              <p className="text-[11px] text-muted">Sample reviews shown for demonstration.</p>
             </div>
           </Accordion>
         </div>

@@ -141,7 +141,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         const ex = linesRef.current.find(l => l.key === key);
         const line: CartLine = ex ? { ...ex, qty: ex.qty + qty } : { key, productId, variantId, variantTitle, qty };
         setLines(cur => cur.some(l => l.key === key) ? cur.map(l => l.key === key ? line : l) : [...cur, line]);
-        push(line); setOpen(true);
+        push(line);
       },
       setQty(key, qty) {
         if (qty <= 0) { setLines(cur => cur.filter(l => l.key !== key)); push(null, key, 0); return; }

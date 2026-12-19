@@ -139,3 +139,60 @@ export function ShopByLifestyle() {
     </section>
   );
 }
+
+const BLOGS: [string, string, string, string, string][] = [
+  ['30 Nov, 2026', 'boAt Crest AI Earbuds and Headphones for Everyday Listening', 'boAt Crest AI earbuds or headphones? Discover what Crest AI brings to your everyday listening, and which audio accessory is the best choice for your routine.', 'rockerz_650_pro_e2af5885-4198-41f4-a2e0-dfb471dede15_800x.png?v=1796037314', 'boat-crest-ai-earbuds-and-headphones-for-everyday-listening'],
+  ['26 Nov, 2026', 'Stay Active and Achieve More with boAt Fitness Smartwatches', 'Stay on top of your health and fitness goals with fitness watches that track your activity, monitor key health metrics, and keep you moving.', 'wave_astra_4_800x.png?v=1795682021', 'stay-active-and-achieve-more-with-boat-fitness-smartwatches'],
+  ['26 Nov, 2026', 'Explore the Best AMOLED Screen Smartwatches Under ₹5,000', 'Give your wrist an upgrade and your eyes a bigger screen to look at. Here are some of the best smartwatches under ₹5,000 with AMOLED displays.', 'ultima_vogue_2_800x.png?v=1795681347', 'explore-the-best-amoled-screen-smartwatches-under-5-000'],
+];
+
+export function Blogs() {
+  return (
+    <section className="mx-auto max-w-[1440px] px-4 py-5 md:px-10">
+      <div className="mb-3 flex items-end justify-between">
+        <h2 className="text-xl font-semibold md:text-[28px]"><b>Blogs</b></h2>
+        <a href="https://www.boat-lifestyle.com/pages/boat-blogs" className="pb-1 text-sm font-bold text-[#2F5B96]">View All</a>
+      </div>
+      <div className="mb-4 flex gap-2 text-sm font-semibold"><span className="rounded-full bg-[#1a2024] px-4 py-1.5 text-white">Latest</span><span className="rounded-full bg-[#eef1f3] px-4 py-1.5 text-[#5b656b]">Popular</span></div>
+      <div className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-3 md:gap-7 md:overflow-visible md:px-0">
+        {BLOGS.map(([date, title, desc, f, slug]) => (
+          <a key={slug} href={`https://www.boat-lifestyle.com/blogs/blog/${slug}`} className="block w-[80vw] shrink-0 overflow-hidden rounded-[10px] border border-[#e8eaed] bg-white md:w-auto">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`https://www.boat-lifestyle.com/cdn/shop/articles/${f}`} alt={title} loading="lazy" className="aspect-[2/1] w-full object-cover" />
+            <div className="p-4">
+              <div className="text-xs text-[#5b656b]">{date}</div>
+              <h3 className="mt-1 line-clamp-2 text-base font-semibold leading-snug">{title}</h3>
+              <p className="mt-1.5 line-clamp-3 text-sm text-[#5b656b]">{desc}</p>
+              <span className="mt-3 inline-block text-sm font-semibold text-[#2F5B96]">Read more</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const PRESS: [string, string][] = [
+  ['Business_World_231x.png?v=1705038093', 'boAt is the first company from the consumer lifestyle electronics industry to collaborate with the ICEA to bring out the Indigenous IP.'],
+  ['Fashion_Network_231x.png?v=1705038134', 'Boat, India’s leading wearables brand has named Indian cricketer Jemimah Rodrigues as the newest brand ambassador.'],
+  ['Business_Standard_231x.png?v=1705038171', 'Audio brand boAt scales up to Rs 4,000 crore in net sales for FY 2022-23.'],
+  ['Hindustan_Times_1737c601-8f79-48c9-bca8-a1e0243acb3f_231x.png?v=1705038206', 'boAt co-founder Aman Gupta took to Twitter to spread awareness about the mushrooming fake websites; www.boat-lifestyle.com is its only official website.'],
+  ['TOI_1_231x.png?v=1705555311', 'Boat launches its first 4G calling smartwatch, Boat Lunar Pro LTE.'],
+];
+
+export function InThePress() {
+  return (
+    <section className="mx-auto max-w-[1440px] px-4 py-8 md:px-10">
+      <h2 className="mb-5 text-xl font-semibold md:text-[28px]">In the <b>Press</b></h2>
+      <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-5 md:gap-5 md:overflow-visible md:px-0">
+        {PRESS.map(([f, quote]) => (
+          <figure key={f} className="flex w-[75vw] shrink-0 snap-start flex-col justify-between rounded-[10px] bg-[#f4f5f7] p-5 md:w-auto">
+            <blockquote className="text-sm leading-relaxed text-[#1a2024]"><span aria-hidden className="mb-1 block text-4xl leading-none text-[#c9ced3]">&ldquo;</span>{quote}</blockquote>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`https://www.boat-lifestyle.com/cdn/shop/files/${f}`} alt="" loading="lazy" className="mt-5 h-10 w-auto max-w-[160px] object-contain object-left" />
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+}

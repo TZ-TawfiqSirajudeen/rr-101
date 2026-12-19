@@ -1,7 +1,7 @@
 import { allSlim, byHandle } from '@/lib/catalog';
 import ProductRow from '@/components/ProductRow';
 import HeroCarousel, { type HeroSlide } from '@/components/home/HeroCarousel';
-import { MobileCategoryRow, EmiStrip, PromiseStrip, ShopByCategories, ShopByLifestyle } from '@/components/home/Sections';
+import { MobileCategoryRow, EmiStrip, PromiseStrip, ShopByCategories, ShopByLifestyle, Blogs, InThePress } from '@/components/home/Sections';
 
 const CDN = 'https://www.boat-lifestyle.com/cdn/shop/files/';
 // Real banners (desktop, mobile, target). Product targets fall back to search when the handle is not in the local catalog.
@@ -59,6 +59,8 @@ export default function Home() {
         { label: 'Top Earbuds', items: cat('true-wireless-earbuds') },
         { label: 'Top Watches', items: cat('smart-watches') },
       ].filter(t => t.items.length)} />
+      <Blogs />
+      <InThePress />
     </>
   );
 }

@@ -132,6 +132,8 @@ export const EXAMPLES: { lang: string; text: string }[] = [
   { lang: 'hinglish', text: 'mere paas 2000 hai, gaming headphones chahiye' },
   { lang: 'en', text: 'best smartwatch under 3000' },
   { lang: 'tanglish', text: 'enakku bass nalla irukura speaker venum' },
+  { lang: 'en', text: 'airdopes 141 vs airdopes 161' },
+  { lang: 'tanglish', text: 'warranty enna' },
 ];
 
 // Extra native-script product words (speech recognition output).

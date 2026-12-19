@@ -17,4 +17,4 @@ export function useCatalog() {
 }
 export const FREE_SHIP = 499;
 export const COUPONS: Record<string, number> = { BOATHEAD: 0.05, XMAS26: 0.05 };
-export type Order = { id: string; date: string; items: { productId: string; title: string; variantTitle: string; qty: number; price: number }[]; total: number; payment: string; address: Record<string, string> };
+export type Order = { id: string; uid?: string; date: string; items: { productId: string; title: string; variantTitle: string; qty: number; price: number }[]; total: number; payment: string; address: Record<string, string> };

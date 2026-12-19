@@ -54,7 +54,7 @@ export default function CheckoutPage() {
     const order: Order = {
       id: 'BT' + Date.now().toString().slice(-8), date: new Date().toISOString(),
       items: lines.map(l => ({ productId: l.productId, title: byId(l.productId)?.title ?? 'Product', variantTitle: l.variantTitle, qty: l.qty, price: byId(l.productId)?.price ?? 0 })),
-      total, payment: pay === 'cod' ? 'Cash on delivery' : 'Prepaid (demo)', address: addr,
+      uid: user!.id, total, payment: pay === 'cod' ? 'Cash on delivery' : 'Prepaid (demo)', address: addr,
     };
     try { const o: Order[] = JSON.parse(localStorage.getItem('boat_orders') || '[]'); localStorage.setItem('boat_orders', JSON.stringify([order, ...o])); } catch { /* */ }
     try { await createClient().from('orders').insert({ user_id: user!.id, items: order.items, total }); } catch { /* table may not exist */ }

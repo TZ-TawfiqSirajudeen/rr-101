@@ -8,6 +8,9 @@ export const VOICE_LANGS = [
   { code: 'en-IN', label: 'English' },
   { code: 'ta-IN', label: 'Tamil' },
   { code: 'hi-IN', label: 'Hindi' },
+  { code: 'te-IN', label: 'Telugu' },
+  { code: 'kn-IN', label: 'Kannada' },
+  { code: 'ml-IN', label: 'Malayalam' },
 ];
 
 const MESSAGES: Record<string, string> = {

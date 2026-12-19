@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CartLineRow, Empty, useCartData } from '@/components/auth/CartLines';
 import { COUPONS } from '@/components/auth/useCatalog';
@@ -10,6 +10,7 @@ export default function CartPage() {
   const [code, setCode] = useState('');
   const [applied, setApplied] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
+  useEffect(() => { try { const c = localStorage.getItem('boat_coupon'); if (c && COUPONS[c]) { setApplied(c); setCode(c); setMsg(`Coupon ${c} applied: 5% off on prepaid orders`); } } catch { /* */ } }, []);
   const apply = () => {
     const c = code.trim().toUpperCase();
     if (COUPONS[c]) { setApplied(c); setMsg(`Coupon ${c} applied: 5% off on prepaid orders`); try { localStorage.setItem('boat_coupon', c); } catch { /* */ } }
