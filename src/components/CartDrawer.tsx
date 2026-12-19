@@ -20,22 +20,22 @@ export default function CartDrawer() {
       <div className={`absolute inset-0 bg-black/50 transition-opacity ${open ? 'opacity-100' : 'opacity-0'}`} onClick={closeDrawer} />
       <aside role="dialog" aria-label="Your Cart" className={`absolute right-0 top-0 h-full w-full max-w-[420px] bg-white flex flex-col transition-transform duration-300 ${open ? 'translate-x-0' : 'translate-x-full'}`}>
         <div className="flex items-center justify-between px-4 py-4 border-b border-line">
-          <h2 className="text-lg font-bold">Your Cart</h2>
+          <h2 className="text-lg font-semibold">Shopping Cart <span className="text-sm font-normal text-muted">({lines.reduce((n, l) => n + l.qty, 0)})</span></h2>
           <button aria-label="Close cart" className="text-2xl leading-none px-2" onClick={closeDrawer}>&times;</button>
         </div>
         {lines.length === 0 ? <div className="flex-1 flex items-center justify-center"><Empty onClick={closeDrawer} /></div> : (
           <>
             <div className="px-4 py-3 bg-gray-50 text-xs border-b border-line">
               {left > 0 ? <>Add <b>{inr(left)}</b> more for free shipping</> : <b className="text-green-700">You have unlocked free shipping</b>}
-              <div className="h-1.5 bg-gray-200 rounded mt-2"><div className="h-full bg-brand rounded" style={{ width: `${Math.min(100, (subtotal / FREE_SHIP) * 100)}%` }} /></div>
+              <div className="h-1.5 bg-gray-200 rounded mt-2"><div className="h-full bg-[#12b886] rounded" style={{ width: `${Math.min(100, (subtotal / FREE_SHIP) * 100)}%` }} /></div>
             </div>
             <div className="flex-1 overflow-y-auto px-4">{lines.map(l => <CartLineRow key={l.key} l={l} p={byId(l.productId)} />)}</div>
             <div className="p-4 border-t border-line">
               <div className="flex justify-between font-bold mb-1"><span>Subtotal</span><span>{inr(subtotal)}</span></div>
               <p className="text-xs text-muted mb-3">Shipping and taxes calculated at checkout.</p>
               <div className="grid grid-cols-2 gap-3">
-                <Link href="/cart" onClick={closeDrawer} className="text-center border border-black font-semibold py-3 rounded-lg">View Cart</Link>
-                <Link href="/checkout" onClick={closeDrawer} className="text-center bg-brand text-white font-semibold py-3 rounded-lg">Checkout</Link>
+                <Link href="/cart" onClick={closeDrawer} className="text-center bg-[#1a2024] text-white font-medium py-3 rounded-lg">View Cart</Link>
+                <Link href="/checkout" onClick={closeDrawer} className="text-center bg-[#12b886] text-white font-medium py-3 rounded-lg">Checkout</Link>
               </div>
             </div>
           </>

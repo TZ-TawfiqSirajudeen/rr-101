@@ -22,7 +22,7 @@ export default function ProductCard({ p }: { p: Slim }) {
   const on = wl.has(p.id);
   const chip = chipFor(p);
   return (
-    <div className="group relative flex h-full flex-col overflow-hidden rounded-[10px] border border-line bg-white">
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-[#e8eaed] bg-white transition-shadow hover:shadow-[0_4px_14px_rgba(0,0,0,0.10)]">
       <Link href={`/products/${p.handle}`} className="flex h-full flex-col">
         <div className="relative aspect-square overflow-hidden bg-[#f4f4f4]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -37,13 +37,15 @@ export default function ProductCard({ p }: { p: Slim }) {
                 <span>{p.rating.toFixed(1)}</span><span className="text-[#fcc50b]">&#9733;</span><span className="text-white/60">|</span><span>{p.reviews}</span>
               </span>
             )}
-            {p.colors > 1 && <span className="ml-auto flex items-center gap-1 text-[11px] font-semibold text-muted"><span className="h-2.5 w-2.5 rounded-full bg-black" /><span className="h-2.5 w-2.5 rounded-full bg-brand" /><span className="h-2.5 w-2.5 rounded-full bg-navy" />+{p.colors - 1}</span>}
           </div>
-          <h3 className="line-clamp-2 min-h-[2.5rem] text-[15px] font-bold leading-5 text-ink">{shortTitle(p.title)}</h3>
-          <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="text-[15px] font-bold text-ink">{inr(p.price)}</span>
-            {p.mrp > p.price && <span className="text-xs text-muted line-through">{inr(p.mrp)}</span>}
-            {p.discount > 0 && <span className="text-xs font-bold text-brand">{Math.round(p.discount)}% off</span>}
+          <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-5 text-ink">{shortTitle(p.title)}</h3>
+          <div className="mt-auto flex items-center gap-x-2 border-t border-dotted border-[#c9ced3] pt-2">
+            <span className="text-lg font-bold leading-6 text-ink">{inr(p.price)}</span>
+            <span className="flex flex-col leading-tight">
+              {p.mrp > p.price && <span className="text-[10px] text-[#868c91] line-through">{inr(p.mrp)}</span>}
+              {p.discount > 0 && <span className="text-[11px] font-bold text-[#159947]">{Math.round(p.discount)}% off</span>}
+            </span>
+            {p.colors > 1 && <span className="ml-auto flex items-center text-[11px] font-semibold text-muted"><span className="h-4 w-4 rounded-full bg-black ring-2 ring-white" /><span className="-ml-1.5 h-4 w-4 rounded-full bg-brand ring-2 ring-white" />+{p.colors - 1}</span>}
           </div>
         </div>
       </Link>

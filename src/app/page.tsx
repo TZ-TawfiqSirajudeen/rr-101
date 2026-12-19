@@ -1,91 +1,64 @@
-import Link from 'next/link';
-import { allSlim, CATEGORIES, shortTitle } from '@/lib/catalog';
-import { img, inr } from '@/lib/format';
+import { allSlim, byHandle } from '@/lib/catalog';
 import ProductRow from '@/components/ProductRow';
+import HeroCarousel, { type HeroSlide } from '@/components/home/HeroCarousel';
+import { MobileCategoryRow, EmiStrip, PromiseStrip, ShopByCategories, ShopByLifestyle } from '@/components/home/Sections';
 
-const TRUST = ['12+3 Months Warranty', 'GST Billing', 'Free Express Delivery*', '7-day Replacement'];
-const LIFESTYLE: [string, string, string][] = [
-  ['Gym', 'gym', 'linear-gradient(135deg,#db1313,#400)'],
-  ['Gaming', 'gaming', 'linear-gradient(135deg,#0a3fa8,#001133)'],
-  ['Travel', 'travel', 'linear-gradient(135deg,#1a2024,#555)'],
-  ['Party', 'party', 'linear-gradient(135deg,#7a0a8a,#220033)'],
+const CDN = 'https://www.boat-lifestyle.com/cdn/shop/files/';
+// Real banners (desktop, mobile, target). Product targets fall back to search when the handle is not in the local catalog.
+const BANNERS: [string, string, string, string][] = [
+  ['/search?q=deal', 'Holiday_Sale_Desktop_0417125e-f154-4e8d-8586-47a9977bb2c7.png?v=1797324999', 'Holiday_Sale_Mobile_5f09614d-da11-48e7-8b6f-a7d64159cbdf.png?v=1797324999', 'Holiday Sale'],
+  ['/search?q=harry potter', 'HP_desktop_Landing_page_banner.png?v=1796621243', 'Mobile_3_8302b174-443d-40eb-aaaa-edb69ab96200.png?v=1796621243', 'Harry Potter Edition'],
+  ['boat-slazer-o100-trimmer', 'Slazer_O100_Banner_-_Desk.png?v=1797582873', 'Slazer_O100_Banner_-_Mob.png?v=1797582873', 'boAt Slazer O100 Trimmer'],
+  ['/search?q=coho', 'CARLYNK_M1_desktop_banner.png?v=1797325701', 'Mobile_2_998cdfff-40b8-4e82-8971-91c9650e50c7.png?v=1797325701', 'Carlynk M1'],
+  ['boat-stone-1100-portable-bluetooth-speaker', 'Desktop_Landing_page_banner_1_ec3f4385-9944-42cb-9512-da62568a6ea6.png?v=1797496020', 'Mobile_18_1.png?v=1797496020', 'boAt Stone 1100'],
+  ['/search?q=crest', 'D2C_Banners.png?v=1797424681', 'Mobile_19.png?v=1797424681', 'boAt Crest AI'],
+  ['boat-lunar-discovery-pro-2-smartwatch', 'LD_Pro_2_-_desktop_Compressed_3c48e772-d3be-4611-bb23-0589d1068cb0.png?v=1797582463', 'LD_Pro_2_-_mobile_Compressed_71834376-7c50-4492-9520-d5d7bd92880f.png?v=1797582463', 'boAt Lunar Discovery Pro 2'],
+  ['/search?q=dashcam', 'desktop_f2752106-0b5a-4043-8a8b-44e2fb1ecde5.png?v=1792995633', 'mobile_56157ff0-f2a4-4eed-9f85-a8296f563441.png?v=1792995633', 'Dashcams'],
+  ['/search?q=ar', 'Frame_2147235155_532d64ec-8f8f-4748-91ed-ff84ace067ef.png?v=1794293267', 'Frame_2147235154_e2129ad4-b78a-4900-bc26-469116960866.png?v=1794293280', 'boAt AR'],
 ];
+const SLIDES: HeroSlide[] = BANNERS.map(([t, d, m, alt]) => ({
+  href: t.startsWith('/') ? t : byHandle(t) ? `/products/${t}` : `/search?q=${encodeURIComponent(alt)}`,
+  d: CDN + d, m: CDN + m, alt,
+}));
 
 export default function Home() {
   const all = allSlim().filter(p => p.image && p.available);
   const byDisc = [...all].sort((a, b) => b.discount - a.discount);
+  const cat = (h: string | RegExp, n = 12) => all.filter(p => (typeof h === 'string' ? p.category === h : h.test(p.category))).sort((a, b) => b.reviews - a.reviews).slice(0, n);
   const exclusive = byDisc.filter(p => p.price >= 500 && !/cover|silicone|cable|skin/i.test(p.title)).slice(0, 12);
-  const topDeals = byDisc.filter(p => p.price >= 500).slice(0, 12);
+  const exIds = new Set(exclusive.map(p => p.id));
+  const topDeals = byDisc.filter(p => p.price >= 500 && p.available && !exIds.has(p.id) && !/cover|silicone|cable|skin/i.test(p.title)).sort((a, b) => b.reviews * b.discount - a.reviews * a.discount).slice(0, 12);
   const hot = [...all].sort((a, b) => b.rating * Math.log(b.reviews + 2) - a.rating * Math.log(a.reviews + 2)).slice(0, 12);
-  const best = all.filter(p => p.category === 'true-wireless-earbuds').sort((a, b) => b.reviews - a.reviews).slice(0, 12);
-  const sellers = [...all].sort((a, b) => b.reviews - a.reviews).slice(0, 12);
-
-  // hero: 3 top discounted products from distinct categories
-  const seen = new Set<string>();
-  const hero = byDisc.filter(p => p.price >= 500 && !seen.has(p.category) && seen.add(p.category)).slice(0, 3);
-  const heroText = ['Plug Into Nirvana', 'Mega Savings On boAt', 'Sound That Moves You'];
-
-  const tiles = CATEGORIES.map(c => ({ ...c, p: all.filter(p => p.category === c.handle).sort((a, b) => b.reviews - a.reviews)[0] }));
+  const best = [...all].sort((a, b) => b.reviews - a.reviews).slice(0, 12);
+  const personal = all.filter(p => /personali[sz]ed|engrav/i.test(p.title + p.tags.join(' '))).slice(0, 12);
+  const dealCat = (h: string | RegExp) => byDisc.filter(p => p.price >= 500 && (typeof h === 'string' ? p.category === h : h.test(p.category))).slice(0, 12);
 
   return (
     <>
-      <section className="bg-black">
-        <div className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto">
-          {hero.map((p, i) => (
-            <Link key={p.id} href={`/products/${p.handle}`} className="relative block w-full shrink-0 snap-center bg-black text-white">
-              <div className="container-boat flex min-h-[260px] items-center justify-between gap-4 py-6 md:min-h-[420px]">
-                <div className="max-w-[55%] md:max-w-md">
-                  <p className="text-xs font-bold uppercase tracking-widest text-brand md:text-sm">Up to {Math.round(p.discount)}% off</p>
-                  <h1 className="mt-2 text-2xl font-extrabold leading-tight md:text-5xl">{heroText[i]}</h1>
-                  <p className="mt-2 line-clamp-2 text-sm text-white/80 md:text-base">{shortTitle(p.title)} at just {inr(p.price)}</p>
-                  <span className="mt-4 inline-block rounded-[8px] bg-brand px-5 py-2.5 text-sm font-bold md:px-7">Shop Now</span>
-                </div>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img(p.image, 700)} alt={shortTitle(p.title)} className="h-40 w-40 rounded-[10px] object-cover md:h-[380px] md:w-[380px]" loading={i === 0 ? 'eager' : 'lazy'} />
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="border-b border-line bg-white">
-        <div className="container-boat grid grid-cols-2 gap-3 py-4 text-center text-xs font-bold md:grid-cols-4 md:text-sm">
-          {TRUST.map(t => <div key={t} className="rounded-[8px] bg-[#f4f4f4] px-2 py-3">{t}</div>)}
-        </div>
-      </section>
-
-      <section className="container-boat py-6 md:py-8">
-        <h2 className="mb-4 text-xl font-extrabold md:text-2xl">Shop by Category</h2>
-        <div className="grid grid-cols-3 gap-3 md:grid-cols-5">
-          {tiles.map(t => (
-            <Link key={t.handle} href={`/collections/${t.handle}`} className="group overflow-hidden rounded-[10px] border border-line bg-white text-center">
-              <div className="aspect-square overflow-hidden bg-[#f4f4f4]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {t.p && <img src={img(t.p.image, 300)} alt={t.label} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />}
-              </div>
-              <div className="px-1 py-2 text-[11px] font-bold md:text-sm">{t.label}</div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <ProductRow title="Exclusive Offers" items={exclusive} href="/search?q=" />
-      <ProductRow title="Top Deals" items={topDeals} href="/search?q=" />
-      <ProductRow title="Hot Picks For You" items={hot} href="/search?q=" />
-      <ProductRow title="Best Of boAt" items={best} href="/collections/true-wireless-earbuds" />
-
-      <section className="container-boat py-6 md:py-8">
-        <h2 className="mb-4 text-xl font-extrabold md:text-2xl">Shop by Lifestyle</h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {LIFESTYLE.map(([label, q, bg]) => (
-            <Link key={q} href={`/search?q=${q}`} style={{ background: bg }} className="flex aspect-[4/3] items-end rounded-[10px] p-4 text-white">
-              <span className="text-lg font-extrabold md:text-2xl">{label}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <ProductRow title="Best Sellers" items={sellers} href="/search?q=" />
+      <MobileCategoryRow />
+      <HeroCarousel slides={SLIDES} />
+      <EmiStrip />
+      <PromiseStrip />
+      <ProductRow title="Exclusive Offers" items={exclusive} href="/search?q=deal" />
+      <ProductRow title="Top Deals" items={topDeals} href="/search?q=" tabs={[
+        { label: 'All Deals', items: topDeals },
+        { label: 'True Wireless Earbuds', items: dealCat('true-wireless-earbuds') },
+        { label: 'Smartwatches', items: dealCat('smart-watches') },
+        { label: 'Speakers And Soundbars', items: dealCat(/speaker|soundbar/) },
+        { label: 'Neckbands And Headphones', items: dealCat(/neckband|headphone/) },
+      ].filter(t => t.items.length)} />
+      <ShopByCategories />
+      <ProductRow title="Hot Picks For You" items={hot} href="/search?q=" tabs={[
+        { label: 'New Launches', items: hot },
+        ...(personal.length ? [{ label: 'Personalisation', items: personal }] : []),
+      ]} />
+      <ShopByLifestyle />
+      <ProductRow title="Best Of boAt" items={best} href="/collections/true-wireless-earbuds" tabs={[
+        { label: 'Best Sellers', items: best },
+        { label: 'Home Theatre Systems & Soundbars', items: cat('soundbars') },
+        { label: 'Top Earbuds', items: cat('true-wireless-earbuds') },
+        { label: 'Top Watches', items: cat('smart-watches') },
+      ].filter(t => t.items.length)} />
     </>
   );
 }

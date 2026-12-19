@@ -4,19 +4,8 @@ import Link from 'next/link';
 import AssistantSearch from '@/components/AssistantSearch';
 import { useAuth, useCart, useWishlist } from '@/components/Providers';
 
-const CATS = [
-  ['true-wireless-earbuds', 'True Wireless Earbuds'], ['smart-watches', 'Smart Watches'], ['wireless-neckbands', 'Wireless Neckbands'],
-  ['headphones', 'Wireless Headphones'], ['wireless-speakers', 'Wireless Speakers'], ['soundbars', 'Soundbars'],
-  ['wired-earphones', 'Wired Earphones'], ['power-banks', 'Power Banks'], ['chargers-cables', 'Chargers and Cables'], ['trimmers', 'Trimmers'],
-];
-const MORE = [['Daily Deals', '/search?q=deal'], ['Installation Services', '/'], ['Blogs', '/'], ['Refer & Earn', '/'], ['Careers', '/'], ['Store Locator', '/'], ['Track Your Order', '/account']];
-const CHIPS: [string, string][] = [
-  ['True Wireless', '/collections/true-wireless-earbuds'], ['Earphones', '/collections/wired-earphones'], ['Personalized Products', '/search?q=personalized'],
-  ['Smart Watches', '/collections/smart-watches'], ['Nirvana', '/search?q=nirvana'], ['Wireless Neckbands', '/collections/wireless-neckbands'],
-  ['Bluetooth Speakers', '/collections/wireless-speakers'], ['Headphones', '/collections/headphones'], ['Powerbanks', '/collections/power-banks'],
-  ['Dashcams', '/search?q=dashcam'], ['Projectors', '/search?q=projector'], ['Trimmers', '/collections/trimmers'], ['Wired', '/collections/wired-earphones'], ['Soundbars', '/collections/soundbars'],
-];
-const MSGS = ['Get Extra 5% Off On Prepaid Orders | Code: BOATHEAD | Shop Now!', 'Get additional 5% off on Prepaid Orders | Code: XMAS26 | Shop Now'];
+import { MEGA, MORE, CHIPS, megaHref, megaImg } from '@/components/header/data';
+const MSGS = ['xmas', 'boathead'];
 
 const Icon = ({ d, size = 22 }: { d: string; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
@@ -30,7 +19,9 @@ export default function Header() {
   const [menu, setMenu] = useState<null | 'cat' | 'more'>(null);
   const [search, setSearch] = useState(false);
   const [mobile, setMobile] = useState(false);
-  const [mobCat, setMobCat] = useState(false);
+  const [mobCat, setMobCat] = useState(true);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => { const f = () => setScrolled(window.scrollY > 40); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
 
   useEffect(() => { const t = setInterval(() => setMsg(m => (m + 1) % MSGS.length), 4000); return () => clearInterval(t); }, []);
   useEffect(() => {
@@ -43,23 +34,26 @@ export default function Header() {
   const greet = user ? `Hi ${user.name?.split(' ')[0] || 'boAthead'}!` : 'Hi boAthead!';
 
   return (
-    <header className="sticky top-0 z-40 bg-black text-white md:bg-white md:text-black md:shadow-[0_1px_0_#e5e7eb]">
+    <header style={{ ['--hh' as string]: scrolled ? '80px' : '83px' }} className="sticky top-0 z-40 bg-black text-white md:bg-white md:text-black md:shadow-[0_1px_0_#e5e7eb]">
       <div className="h-[38px] bg-[#eff4f7] text-center text-[11px] font-normal text-ink md:text-xs">
-        <Link href="/search?q=prepaid" className="flex h-full items-center justify-center truncate px-3 transition-opacity">{MSGS[msg]}</Link>
+        <Link href="/search?q=prepaid" className="flex h-full items-center justify-center truncate px-3 transition-opacity">{msg === 0 ? <span>Get additional 5% off on Prepaid Orders | Code: <b>XMAS26</b> | <u>Shop Now</u></span> : <span>Get Extra 5% Off On Prepaid Orders | Code: <b>BOATHEAD</b> | <u>Shop Now!</u></span>}</Link>
       </div>
-      <div className="mx-auto flex h-[57px] max-w-[1440px] items-center gap-3 px-4 md:h-[83px] md:gap-6 md:px-10">
-        <button type="button" aria-label="Menu" className="md:hidden" onClick={() => setMobile(true)}><Icon d="M3 6h18M3 12h18M3 18h18" /></button>
+      <div className="mx-auto flex h-[57px] max-w-[1440px] items-center gap-3 px-4 md:h-[var(--hh)] md:gap-6 md:px-10">
+        <button type="button" aria-label="Menu" className="md:hidden" onClick={() => setMobile(v => !v)}><Icon d={mobile ? "M5 5l14 14M19 5L5 19" : "M3 6h18M3 12h18M3 18h18"} /></button>
         <Link href="/" aria-label="boAt Lifestyle" className="text-[26px] font-semibold leading-none tracking-tight md:text-[37px]" onClick={closeAll}>bo<span className="text-brand">A</span>t</Link>
 
-        <nav className="relative hidden items-center gap-6 whitespace-nowrap text-base font-normal md:flex" onMouseLeave={() => setMenu(null)}>
+        <nav className="relative hidden items-center gap-8 whitespace-nowrap text-base font-normal md:ml-[38px] md:flex" onMouseLeave={() => setMenu(null)}>
           <div onMouseEnter={() => setMenu('cat')}>
-            <button type="button" className="inline-flex items-center gap-1 py-5 hover:text-brand" onClick={() => setMenu(menu === 'cat' ? null : 'cat')}>Categories <span className="text-[10px]">&#9662;</span></button>
+            <button type="button" className="inline-flex items-center gap-1 py-5 hover:font-bold" onClick={() => setMenu(menu === 'cat' ? null : 'cat')}>Categories <span className="text-[10px]">&#9662;</span></button>
             {menu === 'cat' && (
-              <div className="absolute left-0 top-full w-[560px] rounded-b-[10px] border border-black/10 bg-white p-5 shadow-xl">
-                <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-                  {CATS.map(([h, l]) => <Link key={h} href={`/collections/${h}`} onClick={closeAll} className="text-sm font-medium text-black/80 hover:text-brand">{l}</Link>)}
-                </div>
-                <Link href="/search?q=" onClick={closeAll} className="mt-4 inline-block text-sm font-bold text-brand">View All</Link>
+              <div className="fixed left-[3vw] right-[3vw] top-[121px] flex flex-wrap bg-white px-5 py-5 shadow-[0_8px_16px_rgba(0,0,0,0.12)]">
+                {MEGA.map(([l, h, im]) => (
+                  <Link key={l} href={megaHref(l, h)} onClick={closeAll} className="flex min-h-16 w-[18vw] items-center gap-2 text-xs font-medium tracking-[-0.48px] text-ink hover:font-bold">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={megaImg(im)} alt="" width={50} height={50} loading="lazy" className="h-[50px] w-[50px] object-contain" />
+                    <p>{l}</p>
+                  </Link>
+                ))}
               </div>
             )}
           </div>
@@ -69,8 +63,8 @@ export default function Header() {
           <div onMouseEnter={() => setMenu('more')}>
             <button type="button" className="inline-flex items-center gap-1 py-5 hover:text-brand" onClick={() => setMenu(menu === 'more' ? null : 'more')}>More <span className="text-[10px]">&#9662;</span></button>
             {menu === 'more' && (
-              <div className="absolute right-0 top-full w-56 rounded-b-[10px] border border-black/10 bg-white py-2 shadow-xl">
-                {MORE.map(([l, h]) => <Link key={l} href={h} onClick={closeAll} className="block px-4 py-2 text-sm text-black/80 hover:text-brand">{l}</Link>)}
+              <div className="absolute left-1/2 top-full w-56 -translate-x-1/2 bg-white py-2 shadow-[0_8px_16px_rgba(0,0,0,0.12)]">
+                {MORE.map(([l, h]) => <Link key={l} href={h} onClick={closeAll} className="block px-4 py-2 text-sm font-medium text-ink hover:font-bold">{l}</Link>)}
               </div>
             )}
           </div>
@@ -84,7 +78,7 @@ export default function Header() {
           </Link>
           <Link href={user ? '/account' : '/login'} className="flex items-center gap-1.5 whitespace-nowrap text-sm font-medium hover:text-brand">
             <Icon d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />
-            <span className="hidden lg:inline">{user ? greet : <>Hi boAthead! <span className="text-white/70 md:text-black/60">Login</span></>}</span>
+            <span className="hidden">{user ? greet : <>Hi boAthead! <span className="text-white/70 md:text-black/60">Login</span></>}</span>
           </Link>
           <button type="button" aria-label="Cart" onClick={cart.openDrawer} className="relative hover:text-brand">
             <Icon d="M6 6h15l-1.5 9h-12zM6 6 5 3H2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" />
@@ -94,37 +88,53 @@ export default function Header() {
       </div>
 
       {search && (
-        <div className="fixed inset-0 z-50 bg-black/60" onClick={closeSearch}>
-          <div className="max-h-[90vh] overflow-y-auto bg-white p-5 text-ink md:p-8" onClick={e => e.stopPropagation()}>
-            <div className="container-boat">
-              <div className="mb-4 flex items-center justify-between">
-                <span className="text-lg font-extrabold">Search</span>
-                <button type="button" aria-label="Close search" onClick={closeSearch} className="text-2xl leading-none">&times;</button>
-              </div>
-              <AssistantSearch onNavigate={closeSearch} />
-              <h3 className="mb-3 mt-6 text-sm font-bold">Most Searched And Bought</h3>
-              <div className="flex flex-wrap gap-2">
-                {CHIPS.map(([l, h]) => <Link key={l} href={h} onClick={closeSearch} className="rounded-full border border-line px-4 py-1.5 text-sm font-medium hover:border-brand hover:text-brand">{l}</Link>)}
-              </div>
+        <div className="fixed inset-0 z-50 bg-black/40" onClick={closeSearch}>
+          <div onClick={e => e.stopPropagation()} className="absolute left-0 right-0 top-[38px] max-h-[calc(100vh-60px)] overflow-y-auto bg-white p-4 text-ink md:left-auto md:top-[59px] md:w-[310px] md:right-[calc(max(0px,(100vw-1440px)/2)_+_120px)] md:rounded-[20px] md:p-0">
+            <div className="flex items-center gap-2 md:[&_input]:bg-[#f4f5f7]">
+              <div className="min-w-0 flex-1"><AssistantSearch onNavigate={closeSearch} /></div>
+              <button type="button" aria-label="Close search" onClick={closeSearch} className="px-2 text-2xl leading-none md:hidden">&times;</button>
+            </div>
+            <h3 className="mb-2 mt-3 text-base font-medium text-ink md:px-[10px]">Most Searched And Bought</h3>
+            <div className="grid grid-cols-2 pb-4 md:px-[10px]">
+              {CHIPS.map(([l, h, im]) => (
+                <Link key={l} href={h} onClick={closeSearch} className="flex min-h-[60px] items-center gap-2 text-xs font-medium text-ink hover:font-bold">
+                  {im ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={megaImg(im)} alt="" width={40} height={40} loading="lazy" className="h-10 w-10 rounded-full object-contain" /> : <span className="h-10 w-10 rounded-full bg-[#f4f5f7]" />}
+                  <span>{l}</span>
+                </Link>
+              ))}
             </div>
           </div>
         </div>
       )}
 
       {mobile && (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="fixed inset-x-0 bottom-0 top-[95px] z-50 md:hidden">
           <div className="absolute inset-0 bg-black/60" onClick={closeAll} />
-          <aside className="absolute left-0 top-0 h-full w-[82%] max-w-sm overflow-y-auto bg-black p-5">
-            <div className="mb-5 flex items-center justify-between">
-              <span className="text-lg font-extrabold">boAt Lifestyle</span>
-              <button type="button" aria-label="Close menu" onClick={closeAll} className="text-2xl leading-none">&times;</button>
+          <aside className="absolute left-0 top-0 h-full w-[93%] overflow-y-auto bg-white p-[10px] text-ink">
+            <div className="rounded-lg border border-line bg-[#fafbfc]">
+              <button type="button" className="flex w-full items-center justify-between px-4 py-4 text-left text-base font-medium" onClick={() => setMobCat(v => !v)}>Categories <span className="text-2xl leading-none text-[#4e5358]">{mobCat ? '\u2212' : '+'}</span></button>
+              {mobCat && (
+                <div className="grid grid-cols-3 gap-y-5 px-3 pb-3 pt-2">
+                  {MEGA.slice(0, 9).map(([l, h, im]) => (
+                    <Link key={l} href={megaHref(l, h)} onClick={closeAll} className="flex flex-col items-center gap-2 text-center text-xs font-medium">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={megaImg(im)} alt="" width={60} height={60} loading="lazy" className="h-[60px] w-[60px] object-contain" />
+                      <span>{l}</span>
+                    </Link>
+                  ))}
+                  <Link href="/search?q=" onClick={closeAll} className="col-span-3 pt-1 text-center text-sm font-bold text-[#2d5ca8]">Expand More &#8595;</Link>
+                </div>
+              )}
             </div>
-            <Link href={user ? '/account' : '/login'} onClick={closeAll} className="mb-4 block rounded-[8px] bg-white/10 px-4 py-3 text-sm font-semibold">{user ? greet : 'Hi boAthead! Login'}</Link>
-            <button type="button" className="flex w-full items-center justify-between border-b border-white/10 py-3 text-left font-semibold" onClick={() => setMobCat(v => !v)}>Categories <span>{mobCat ? '-' : '+'}</span></button>
-            {mobCat && <div className="border-b border-white/10 pb-2 pl-3">{CATS.map(([h, l]) => <Link key={h} href={`/collections/${h}`} onClick={closeAll} className="block py-2 text-sm text-white/80">{l}</Link>)}</div>}
-            {[['boAt Personalisation', '/search?q=personalized'], ['Corporate Orders', '/search?q=corporate'], ['Gifting Store', '/search?q=gift'], ['Wishlist', '/wishlist'], ...MORE].map(([l, h]) => (
-              <Link key={l} href={h} onClick={closeAll} className="block border-b border-white/10 py-3 font-semibold">{l}</Link>
+            {[['boAt Personalisation', '/search?q=personalized'], ['Corporate Orders', '/search?q=corporate'], ['Gifting Store', '/search?q=gift']].map(([l, h]) => (
+              <Link key={l} href={h} onClick={closeAll} className="flex items-center justify-between px-3 py-4 text-base font-semibold">{l}<span className="text-xl text-[#4e5358]">&#8250;</span></Link>
             ))}
+            <details className="px-3">
+              <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-base font-semibold">More <span className="text-2xl font-normal text-[#4e5358]">+</span></summary>
+              {MORE.map(([l, h]) => <Link key={l} href={h} onClick={closeAll} className="block py-2.5 text-sm">{l}</Link>)}
+            </details>
+            <Link href="/wishlist" onClick={closeAll} className="block px-3 py-4 text-base font-semibold">Wishlist</Link>
+            <Link href={user ? '/account' : '/login'} onClick={closeAll} className="block px-3 py-4 text-base font-semibold">{user ? greet : 'Hi boAthead! Login'}</Link>
           </aside>
         </div>
       )}

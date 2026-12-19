@@ -42,15 +42,15 @@ export default async function ProductPage({ params }: Props) {
   const feats = p.title.includes('|') ? p.title.split('|').slice(1).join('|').split(/[,&|]/).map(s => s.trim()).filter(Boolean) : [];
   const description = `${short} from boAt, India's number 1 audio and wearables brand.${feats.length ? '\n\nHighlights: ' + feats.join(' | ') + '.' : ''}\n\nBacked by boAt's 12+3 months warranty, 7-day replacement and GST billing.`;
   return (
-    <div className="container-boat pb-24 pt-4 md:py-6">
-      <nav className="mb-4 text-xs text-muted" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-brand">Home</Link> / <Link href={`/collections/${p.category}`} className="hover:text-brand">{catLabel}</Link> / <span className="text-ink">{short}</span>
+    <div className="px-4 pb-44 pt-4 md:px-10 md:pb-10 md:pt-8">
+      <nav className="mb-5 flex flex-wrap items-center gap-1.5 text-[11px] text-ink/80" aria-label="Breadcrumb">
+        <Link href="/" className="hover:text-brand">Home</Link><span aria-hidden>&rsaquo;</span><Link href={`/collections/${p.category}`} className="hover:text-brand">{catLabel.replace(/^True /, '')}</Link><span aria-hidden>&rsaquo;</span><b className="font-semibold">{short}</b>
       </nav>
       <PdpClient key={p.id} product={p} specs={specsOf(p)} description={description} />
       {related.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-4 text-xl font-extrabold md:text-2xl">You May Also Like</h2>
-          <div className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">{related.map(r => <ProductCard key={r.id} p={r} />)}</div>
+          <div className="grid grid-cols-2 gap-2.5 md:gap-3.5 lg:grid-cols-4">{related.map(r => <ProductCard key={r.id} p={r} />)}</div>
         </section>
       )}
     </div>

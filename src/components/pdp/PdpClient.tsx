@@ -2,7 +2,8 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart, useWishlist } from '@/components/Providers';
-import { inr, img } from '@/lib/format';
+import { img } from '@/lib/format';
+const inr = (n: number) => '\u20b9' + Math.round(n).toLocaleString('en-IN');
 import type { Product } from '@/lib/types';
 
 const Star = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff" aria-hidden><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" /></svg>;
@@ -60,102 +61,125 @@ export default function PdpClient({ product, specs, description }: { product: Pr
     return w.map(x => Math.round((x / sum) * 100));
   }, [p.rating]);
 
+  const short = p.title.split('|')[0].trim();
+  const sub = p.title.includes('|') ? p.title.split('|').slice(1).join('|').trim() : '';
+  const go = (d: number) => setImgIdx(i => (i + d + images.length) % images.length);
+  const cta = 'h-10 flex-1 rounded-lg text-[15px] font-medium disabled:opacity-40';
+
   return (
     <>
-      <div className="grid gap-6 md:grid-cols-2 md:gap-10">
+      <div className="grid gap-5 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:gap-12">
         {/* gallery */}
-        <div className="min-w-0 md:flex md:flex-row-reverse md:items-start md:gap-3">
-          <div className="relative aspect-square min-w-0 flex-1 overflow-hidden rounded-[10px] bg-gray-50">
-            {off > 0 && <span className="absolute left-3 top-3 z-10 rounded bg-brand px-2 py-1 text-xs font-bold text-white">{off}% off</span>}
-            {main && <img src={img(main, 900)} alt={p.title} className="h-full w-full object-contain" />}
-          </div>
-          <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto md:mt-0 md:w-20 md:flex-col md:overflow-y-auto md:overflow-x-hidden md:max-h-[560px]">
+        <div className="flex min-w-0 flex-col md:flex-row md:items-start md:gap-4">
+          <div className="no-scrollbar order-2 mt-3 flex gap-2 overflow-x-auto md:order-none md:mt-0 md:max-h-[420px] md:w-16 md:shrink-0 md:flex-col md:overflow-y-auto md:overflow-x-hidden">
             {images.map((src, i) => (
-              <button key={src + i} onClick={() => setImgIdx(i)} aria-label={`Image ${i + 1}`} className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-gray-50 md:h-20 md:w-20 ${i === imgIdx ? 'border-brand' : 'border-transparent'}`}>
-                <img src={img(src, 160)} alt="" className="h-full w-full object-contain" />
+              <button key={src + i} onClick={() => setImgIdx(i)} aria-label={`Image ${i + 1}`} className={`h-14 w-14 shrink-0 overflow-hidden rounded-[4px] border bg-gray-50 md:h-16 md:w-16 ${i === imgIdx ? 'border-2 border-[#1a2024]' : 'border-line'}`}>
+                <img src={img(src, 160)} alt="" className="h-full w-full object-cover" />
               </button>
             ))}
+          </div>
+          <div className="relative aspect-square min-w-0 flex-1 overflow-hidden rounded-[10px]">
+            {main && <img src={img(main, 900)} alt={p.title} className="h-full w-full object-contain" />}
+            {images.length > 1 && (
+              <>
+                <button onClick={() => go(-1)} aria-label="Previous image" className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#1a2024] text-white"><svg width="10" height="14" viewBox="0 0 10 14" fill="none" stroke="#fff" strokeWidth="2"><path d="M8 1L2 7l6 6" /></svg></button>
+                <button onClick={() => go(1)} aria-label="Next image" className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#1a2024] text-white"><svg width="10" height="14" viewBox="0 0 10 14" fill="none" stroke="#fff" strokeWidth="2"><path d="M2 1l6 6-6 6" /></svg></button>
+              </>
+            )}
+            {p.reviews > 0 && <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-md bg-white/90 px-2 py-1 text-xs md:hidden"><span className="text-[#f5a623]">&#9733;</span>{p.rating.toFixed(1)} ({p.reviews.toLocaleString('en-IN')})</span>}
           </div>
         </div>
 
         {/* info */}
-        <div>
-          <div className="flex items-start justify-between gap-3">
-            <h1 className="text-xl font-extrabold leading-snug md:text-2xl">{p.title}</h1>
-            <button onClick={() => wish.toggle(p.id)} aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={wished} className="shrink-0 rounded-full border border-line p-2">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill={wished ? '#db1313' : 'none'} stroke={wished ? '#db1313' : '#000'} strokeWidth="2"><path d="M12 21s-7-4.6-9.5-9C1 9 2.500 5.500 6 5.500c2 0 3.500 1 6 3.500 2.500-2.500 4-3.500 6-3.500 3.500 0 5 3.500 3.500 6.500C19 16.400 12 21 12 21z" /></svg>
-            </button>
-          </div>
+        <div className="max-w-[470px]">
           {p.reviews > 0 && (
-            <div className="mt-2 flex items-center gap-2 text-sm">
-              <span className="flex items-center gap-1 rounded bg-[#0a8f3c] px-2 py-0.5 font-bold text-white">{p.rating.toFixed(1)} <Star /></span>
-              <span className="text-muted">{p.reviews.toLocaleString('en-IN')} reviews</span>
+            <div className="mb-2 hidden items-center gap-1.5 text-xs md:flex">
+              <span className="text-[#f5a623]">&#9733;</span><span>{p.rating.toFixed(1)} ({p.reviews.toLocaleString('en-IN')})</span><span className="inline-block h-3 w-3 rounded-full bg-[#1fa971]" aria-hidden />
             </div>
           )}
-          <div className="mt-4 flex flex-wrap items-baseline gap-3">
-            <span className="text-3xl font-extrabold">{inr(price)}</span>
-            {off > 0 && <span className="text-base text-muted line-through">{inr(mrp)}</span>}
-            {off > 0 && <span className="rounded bg-brand/10 px-2 py-0.5 text-sm font-bold text-brand">{off}% off</span>}
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="text-[28px] font-semibold leading-tight">{short}</h1>
+            <button onClick={() => wish.toggle(p.id)} aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={wished} className="shrink-0 p-1.5">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill={wished ? '#db1313' : 'none'} stroke={wished ? '#db1313' : '#1a2024'} strokeWidth="2"><path d="M12 21s-7-4.6-9.5-9C1 9 2.500 5.500 6 5.500c2 0 3.500 1 6 3.500 2.500-2.500 4-3.500 6-3.500 3.500 0 5 3.500 3.500 6.500C19 16.400 12 21 12 21z" /></svg>
+            </button>
           </div>
-          <p className="text-xs text-muted">Inclusive of all taxes</p>
-
-          {/* offers */}
-          <div className="mt-4 rounded-[10px] border border-dashed border-brand/50 bg-brand/5 p-3 text-sm">
-            <div className="mb-1 font-bold">Offers</div>
-            <ul className="space-y-1">
-              <li>EXTRA 5% OFF on Prepaid Orders | Code: <b>BOATHEAD</b></li>
-              <li>Get EXTRA Rs.100 OFF on orders above Rs.1499 | Code: <b>BIG100</b></li>
-              <li>No Cost EMI available on select cards</li>
-            </ul>
+          {sub && <p className="mt-2 text-sm leading-snug text-[#5b656b]">{sub.replace(/\s*\|\s*/g, ', ')}</p>}
+          <div className="mt-6 flex flex-wrap items-baseline gap-x-2.5">
+            <span className="text-[22px] font-medium">{inr(price)}</span>
+            {off > 0 && <span className="text-sm text-[#8a9399] line-through">{inr(mrp)}.00</span>}
+            {off > 0 && <span className="text-sm font-semibold text-[#2e9e6a]">{off}% Off</span>}
           </div>
+          <p className="mt-1 text-[11px] text-[#5b656b]">MRP(Inclusive of all taxes)</p>
 
           {/* colours */}
           {hasColors && (
-            <div className="mt-5">
-              <div className="mb-2 text-sm font-bold">{p.colorOption ?? 'Color'}: <span className="font-medium text-muted">{v?.title}</span></div>
-              <div className="flex flex-wrap gap-2">
-                {p.variants.map((x, i) => (
-                  <button key={x.id} onClick={() => pickVariant(i)} disabled={!x.available} aria-pressed={i === vi}
-                    className={`rounded-full border-2 px-4 py-1.5 text-sm font-medium ${i === vi ? 'border-boat-black bg-boat-black text-white' : 'border-line bg-white'} ${!x.available ? 'opacity-40 line-through' : ''}`}>{x.option1 ?? x.title}</button>
-                ))}
+            <div className="mt-6">
+              <div className="mb-3 text-base"><b className="font-semibold">Choose your {(p.colorOption ?? 'color').toLowerCase()} :</b> <span className="ml-1">{v?.title}</span></div>
+              <div className="flex flex-wrap gap-2.5">
+                {p.variants.map((x, i) => {
+                  const sw = x.image ?? p.images[0];
+                  return (
+                    <button key={x.id} onClick={() => pickVariant(i)} disabled={!x.available} aria-pressed={i === vi} aria-label={x.title} title={x.title}
+                      className={`h-[50px] w-[50px] overflow-hidden rounded-[6px] border bg-gray-50 ${i === vi ? 'border-2 border-[#1a2024]' : 'border-line'} ${!x.available ? 'opacity-40' : ''}`}>
+                      {sw ? <img src={img(sw, 120)} alt="" className="h-full w-full object-cover" /> : <span className="text-[10px]">{x.option1 ?? x.title}</span>}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
 
-          {/* qty + CTA */}
-          <div className="mt-5 flex items-center gap-3">
-            <span className="text-sm font-bold">Quantity</span>
-            <div className="flex items-center rounded-lg border border-line">
-              <button onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity" className="h-10 w-10 text-lg">&minus;</button>
-              <span className="w-10 text-center text-sm font-semibold" aria-live="polite">{qty}</span>
-              <button onClick={() => setQty(Math.min(10, qty + 1))} aria-label="Increase quantity" className="h-10 w-10 text-lg">+</button>
-            </div>
-          </div>
-          {!avail && <p className="mt-3 text-sm font-bold text-brand">Currently out of stock</p>}
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <button disabled={!avail} onClick={() => { if (add()) cart.openDrawer(); }} className="rounded-lg border-2 border-boat-black py-3.5 text-sm font-bold uppercase disabled:opacity-40">Add to Cart</button>
-            <button disabled={!avail} onClick={() => { if (add()) router.push('/cart'); }} className="rounded-lg bg-brand py-3.5 text-sm font-bold uppercase text-white disabled:opacity-40">Buy Now</button>
-          </div>
-
-          {/* pincode */}
-          <div className="mt-5 rounded-[10px] border border-line p-3">
-            <div className="mb-2 text-sm font-bold">Check delivery</div>
-            <div className="flex gap-2">
-              <input value={pin} onChange={e => { setPin(e.target.value.replace(/\D/g, '').slice(0, 6)); setPinMsg(null); }} onKeyDown={e => e.key === 'Enter' && checkPin()} inputMode="numeric" placeholder="Enter pincode" aria-label="Pincode" className="min-w-0 flex-1 rounded-lg border border-line px-3 py-2 text-sm" />
-              <button onClick={checkPin} className="rounded-lg bg-boat-black px-5 text-sm font-bold text-white">Check</button>
-            </div>
-            {pinMsg && <p className={`mt-2 text-sm ${pinMsg.ok ? 'font-semibold text-[#0a8f3c]' : 'text-brand'}`}>{pinMsg.text}</p>}
-          </div>
-
-          {/* trust */}
-          <div className="mt-5 grid grid-cols-3 gap-2 text-center text-xs font-semibold">
-            {[['12+3 Months Warranty', 'M12 2l8 3v6c0 5-3.500 9-8 11-4.500-2-8-6-8-11V5z'], ['7-day Replacement', 'M4 4v6h6M20 20v-6h-6M20 10a8 8 0 00-14-3M4 14a8 8 0 0014 3'], ['GST Billing', 'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6']].map(([t, d]) => (
-              <div key={t} className="flex flex-col items-center gap-1.5 rounded-[10px] bg-gray-50 p-3">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>{t}
+          {/* delivery */}
+          <div className="mt-6">
+            <div className="mb-2 text-base font-semibold">Check Delivery</div>
+            <div className="rounded-lg bg-[#f4f5f7] p-4">
+              <div className="flex items-end gap-3 border-b border-[#1a2024]/60 pb-1">
+                <input value={pin} onChange={e => { setPin(e.target.value.replace(/\D/g, '').slice(0, 6)); setPinMsg(null); }} onKeyDown={e => e.key === 'Enter' && checkPin()} inputMode="numeric" placeholder="Enter pincode" aria-label="Pincode" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+                <button onClick={checkPin} className="rounded bg-black px-5 py-1 text-xs font-semibold text-white">Check</button>
               </div>
-            ))}
+              {pinMsg ? <p className={`mt-2 text-sm font-semibold ${pinMsg.ok ? 'text-[#2e9e6a]' : 'text-brand'}`}>{pinMsg.text}</p> : <p className="mt-2 text-xs text-[#5b656b]">Free delivery | Enter your pincode for delivery date</p>}
+            </div>
+          </div>
+
+          <div className="mt-6">
+            <div className="mb-2 text-base font-semibold">Users&apos; Love</div>
+            <div className="rounded-lg border border-[#f1e27a] bg-[#fffac7] px-4 py-3 text-sm"><div className="border-b border-[#1a2024]/15 pb-1.5">25 Lacs+ units sold on Flipkart</div><div className="pt-1.5">3 Lacs+ 5 <span className="text-[#f5a623]">&#9733;</span> reviews</div></div>
+          </div>
+          <div className="mt-6">
+            <div className="mb-2 text-base font-semibold">Rewards and Payment Offers</div>
+            <div className="rounded-lg bg-[#f4f5f7] px-4 py-5 text-sm">Earn upto {Math.max(1, Math.round(price / 20))} boAt reward points on this product</div>
+          </div>
+
+          {/* offers */}
+          <div className="mt-6">
+            <div className="mb-3 text-base font-semibold">Active Offers</div>
+            <div className="grid grid-cols-3 gap-3 pt-3">
+              {[['MOST POPULAR', 'Buy 2 or more', '6%', 'BOAT6', 'bg-[#2e9e6a]'], ['BEST VALUE', 'Buy 5 or more', '7%', 'BOAT7', 'bg-[#1a2024]'], ['MOST SAVINGS', 'Buy 10 or more', '10%', 'BOAT10', 'bg-[#1a2024]']].map(([tag, t, pc, code, bg]) => (
+                <div key={code} className="relative rounded-md border border-[#2e9e6a] bg-gradient-to-b from-[#e3f4ec] to-[#a7dccb] px-2 pb-3 pt-4 text-center">
+                  <span className={`absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded px-2 py-0.5 text-[10px] font-semibold text-white ${bg}`}>{tag}</span>
+                  <div className="border-b border-white/70 pb-2 text-[15px] leading-tight">{t}</div>
+                  <div className="py-1.5 text-xs font-medium text-[#2f4f9d]">Get {pc} Off</div>
+                  <div className="text-xs font-bold">Code: {code}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {!avail && <p className="mt-4 text-sm font-bold text-brand">Currently out of stock</p>}
+          <div className="mt-6 hidden gap-3 rounded-lg border border-line p-2 md:flex">
+            <button disabled={!avail} onClick={() => { if (add()) cart.openDrawer(); }} className={`${cta} bg-[#1a2024] text-white`}>Add To Cart</button>
+            <button disabled={!avail} onClick={() => { if (add()) router.push('/cart'); }} className={`${cta} bg-[#12b886] text-white`}>Buy Now</button>
           </div>
         </div>
+      </div>
+
+      {/* trust */}
+      <div className="mt-10 grid grid-cols-2 gap-4 text-center text-xs md:grid-cols-4">
+        {[['12+3 Months Warranty', 'M12 2l8 3v6c0 5-3.500 9-8 11-4.500-2-8-6-8-11V5z'], ['7-day Replacement', 'M4 4v6h6M20 20v-6h-6M20 10a8 8 0 00-14-3M4 14a8 8 0 0014 3'], ['Free Express Delivery*', 'M2 7h11v9H2zM13 10h5l3 3v3h-8zM6 19a1.500 1.500 0 100-3 1.500 1.500 0 000 3zM17 19a1.500 1.500 0 100-3 1.500 1.500 0 000 3z'], ['GST Billing', 'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6']].map(([t, d]) => (
+          <div key={t} className="flex flex-col items-center gap-2">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1a2024" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>{t}
+          </div>
+        ))}
       </div>
 
       {/* info accordions */}
@@ -172,7 +196,7 @@ export default function PdpClient({ product, specs, description }: { product: Pr
               <div className="text-center"><div className="text-4xl font-extrabold">{p.rating.toFixed(1)}</div><div className="text-xs text-muted">{p.reviews.toLocaleString('en-IN')} reviews</div></div>
               <div className="flex-1 space-y-1">
                 {dist.map((pc, i) => (
-                  <div key={i} className="flex items-center gap-2 text-xs"><span className="w-6">{5 - i} star</span><div className="h-2 flex-1 overflow-hidden rounded bg-gray-200"><div className="h-full bg-[#0a8f3c]" style={{ width: pc + '%' }} /></div><span className="w-8 text-right text-muted">{pc}%</span></div>
+                  <div key={i} className="flex items-center gap-2 text-xs"><span className="w-12 whitespace-nowrap">{5 - i} star</span><div className="h-2 flex-1 overflow-hidden rounded bg-gray-200"><div className="h-full bg-[#0a8f3c]" style={{ width: pc + '%' }} /></div><span className="w-8 text-right text-muted">{pc}%</span></div>
                 ))}
               </div>
             </div>
@@ -181,9 +205,12 @@ export default function PdpClient({ product, specs, description }: { product: Pr
       </div>
 
       {/* sticky mobile bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-line bg-white p-3 md:hidden">
-        <div className="min-w-0"><div className="text-lg font-extrabold leading-none">{inr(price)}</div>{off > 0 && <div className="text-xs text-muted line-through">{inr(mrp)}</div>}</div>
-        <button disabled={!avail} onClick={() => { if (add()) cart.openDrawer(); }} className="ml-auto flex-1 rounded-lg bg-brand py-3 text-sm font-bold uppercase text-white disabled:opacity-40">Add to Cart</button>
+      <div className="fixed inset-x-0 bottom-[68px] z-40 rounded-t-xl border border-line bg-white px-3 pb-3 pt-2 shadow-[0_-4px_12px_rgba(0,0,0,.08)] md:hidden">
+        <div className="mb-2 flex items-baseline gap-2"><span className="text-xl font-semibold">{inr(price)}</span>{off > 0 && <span className="text-xs text-[#8a9399] line-through">{inr(mrp)}</span>}{off > 0 && <span className="text-xs font-semibold text-[#2e9e6a]">{off}% Off</span>}<span className="text-[10px] text-[#5b656b]">Inclusive of all taxes</span></div>
+        <div className="flex gap-3">
+          <button disabled={!avail} onClick={() => { if (add()) cart.openDrawer(); }} className="h-11 flex-1 rounded-lg bg-[#1a2024] text-[15px] font-medium text-white disabled:opacity-40">Add To Cart</button>
+          <button disabled={!avail} onClick={() => { if (add()) router.push('/cart'); }} className="h-11 flex-1 rounded-lg bg-[#12b886] text-[15px] font-medium text-white disabled:opacity-40">Buy Now</button>
+        </div>
       </div>
     </>
   );
