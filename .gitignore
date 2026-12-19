@@ -1,0 +1,5 @@
+text.txt
+.env*
+node_modules/
+.next/
+TIMER.json
