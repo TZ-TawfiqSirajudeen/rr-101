@@ -67,6 +67,7 @@ const STYLE = `
 `;
 
 let nextId = 1;
+const nowMs = () => Date.now();
 
 export default function RobotAssistant() {
   const router = useRouter();
@@ -79,6 +80,7 @@ export default function RobotAssistant() {
   const [catalog, setCatalog] = useState<Slim[] | null>(null);
   const [aiReady, setAiReady] = useState(false); // server has a key
   const [aiOn, setAiOn] = useState(true); // user toggle
+  const [aiUntil, setAiUntil] = useState(0); // ms timestamp: AI paused until then (server quota: 20 answers, then 20 min)
   const loading = useRef(false);
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -92,6 +94,7 @@ export default function RobotAssistant() {
   }, [catalog]);
 
   useEffect(() => { const t = setTimeout(() => setTeaser(true), 4000); const h = setTimeout(() => setTeaser(false), 14000); return () => { clearTimeout(t); clearTimeout(h); }; }, []);
+  useEffect(() => { try { const u = Number(localStorage.getItem('boat_ai_until')); if (u > nowMs()) setAiUntil(u); } catch { /* ignore */ } }, []); // eslint-disable-line react-hooks/set-state-in-effect
   useEffect(() => { if (open) { loadCatalog(); fetch('/api/assistant').then((r) => r.json()).then((d) => setAiReady(!!d?.enabled)).catch(() => setAiReady(false)); setTimeout(() => input.current?.focus(), 80); } else stopSpeaking(); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect
   useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' }); }, [msgs, thinking]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, []);
@@ -99,14 +102,23 @@ export default function RobotAssistant() {
   const go = (href: string) => { stopSpeaking(); router.push(href); if (window.innerWidth < 768) setOpen(false); };
   const search = (t: string) => go(`/search?q=${encodeURIComponent(t)}`);
 
-  const askAi = async (t: string): Promise<Ai | null> => {
+  const askAi = async (t: string): Promise<Ai | { wait: number } | null> => {
     try {
       const r = await fetch('/api/assistant', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: t }) });
+      if (r.status === 429) {
+        const d = await r.json().catch(() => ({}));
+        const wait = Math.max(1, Number(d?.retry_after) || 1200);
+        const until = nowMs() + wait * 1000;
+        try { localStorage.setItem('boat_ai_until', String(until)); } catch { /* ignore */ }
+        setAiUntil(until);
+        return { wait };
+      }
       if (!r.ok) return null;
       const d = await r.json();
       return typeof d?.reply === 'string' ? { reply: d.reply, picks: Array.isArray(d.picks) ? d.picks : [] } : null;
     } catch { return null; }
   };
+  const waitMsg = (sec: number) => `AI answers are paused for now (limit of 20 AI answers reached). Please try again in about ${Math.max(1, Math.ceil(sec / 60))} min. The offline assistant still works.`;
 
   const send = async (raw: string, forceAi = false) => {
     const t = raw.trim().slice(0, 300);
@@ -119,8 +131,15 @@ export default function RobotAssistant() {
     // Rules answer what they understand (fast, offline). The AI takes anything the rules cannot, or when asked explicitly.
     const needsAi = forceAi || !ans || ans.kind === 'plain' || ans.kind === 'help';
     if (aiReady && aiOn && needsAi) {
-      const ai = await askAi(t);
-      if (ai) { setThinking(false); setMsgs((m) => [...m, { id: nextId++, role: 'bot', ai, q: t }]); return; }
+      const left = aiUntil - nowMs();
+      if (left > 0) {
+        // locked: skip the network call; only explain it when the shopper asked for AI explicitly or rules have no answer
+        if (forceAi) { setThinking(false); setMsgs((m) => [...m, { id: nextId++, role: 'bot', text: waitMsg(left / 1000) }]); return; }
+      } else {
+        const ai = await askAi(t);
+        if (ai && 'reply' in ai) { setThinking(false); setMsgs((m) => [...m, { id: nextId++, role: 'bot', ai, q: t }]); return; }
+        if (ai && 'wait' in ai) { setThinking(false); setMsgs((m) => [...m, { id: nextId++, role: 'bot', text: waitMsg(ai.wait) }]); return; }
+      }
     }
     await new Promise((r) => setTimeout(r, 300)); // brief "typing" beat
     setThinking(false);

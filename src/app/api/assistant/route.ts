@@ -10,14 +10,25 @@ export const runtime = 'nodejs';
 const MODEL = process.env.BOAT_AI_MODEL || 'claude-haiku-5-5';
 const KEY = () => process.env.BOAT_AI_KEY || '';
 
-// best-effort per-IP rate limit (in-memory: per server instance)
-const hits = new Map<string, number[]>();
-const limited = (ip: string) => {
+// Per-IP quota: MAX_CALLS AI answers, then a COOLDOWN lock. Best-effort: kept in memory, so it is per server instance.
+const MAX_CALLS = 20;
+const COOLDOWN_MS = 20 * 60_000;
+const quota = new Map<string, { n: number; lockedUntil: number }>();
+/** returns seconds to wait if locked, else 0 (and counts this call) */
+const takeQuota = (ip: string): number => {
   const now = Date.now();
-  const arr = (hits.get(ip) || []).filter((t) => now - t < 60_000);
-  arr.push(now); hits.set(ip, arr);
-  if (hits.size > 5000) hits.clear();
-  return arr.length > 12;
+  let q = quota.get(ip);
+  if (q && q.lockedUntil > now) return Math.ceil((q.lockedUntil - now) / 1000);
+  if (!q || q.lockedUntil) q = { n: 0, lockedUntil: 0 }; // first call, or the lock just ended: fresh 20
+  q.n += 1;
+  if (q.n >= MAX_CALLS) q.lockedUntil = now + COOLDOWN_MS; // this 20th call is served, the next one waits
+  quota.set(ip, q);
+  if (quota.size > 5000) { for (const [k, v] of quota) if (v.lockedUntil && v.lockedUntil < now) quota.delete(k); if (quota.size > 5000) quota.clear(); }
+  return 0;
+};
+const isLocked = (ip: string): number => {
+  const q = quota.get(ip); const now = Date.now();
+  return q && q.lockedUntil > now ? Math.ceil((q.lockedUntil - now) / 1000) : 0;
 };
 
 export function GET() {
@@ -54,12 +65,14 @@ export async function POST(req: Request) {
   const key = KEY();
   if (!key) return NextResponse.json({ error: 'ai_disabled' }, { status: 503 });
   const ip = (req.headers.get('x-forwarded-for') || 'local').split(',')[0].trim();
-  if (limited(ip)) return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
+  const lockedFor = isLocked(ip);
+  if (lockedFor) return NextResponse.json({ error: 'rate_limited', retry_after: lockedFor }, { status: 429, headers: { 'Retry-After': String(lockedFor) } });
 
   let body: { text?: unknown };
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'bad_request' }, { status: 400 }); }
   const text = typeof body.text === 'string' ? body.text.trim().slice(0, 300) : '';
   if (text.length < 2) return NextResponse.json({ error: 'bad_request' }, { status: 400 });
+  takeQuota(ip); // only valid requests count
 
   const items = allSlim().map(toItem);
   const cands = candidates(text, items);
