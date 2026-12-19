@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@theme inline {
+  --font-sans: var(--font-sans), Arial, sans-serif;
+  --color-ink: #1a2024;
+  --color-brand: #db1313;
+  --color-boat-black: #000000;
+  --color-line: #e5e7eb;
+  --color-muted: #6b7280;
+  --color-navy: #0a3fa8;
+  --radius-card: 10px;
+}
+body { font-family: var(--font-sans), Arial, sans-serif; }
+.container-boat { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
